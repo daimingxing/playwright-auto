@@ -71,7 +71,7 @@ async function loadAuthStatus(envKey: string) {
   }
   try {
     const auth = await getAuthState(projectKey, envKey);
-    hasAuth.value = Boolean(auth);
+    hasAuth.value = Boolean(auth.exists);
   } catch {
     hasAuth.value = false;
   }
@@ -86,8 +86,7 @@ async function loadPage() {
       loadAiModels()
     ]);
     envs.value = project.envs;
-    const savedEnv = getProjectEnv(projectKey);
-    const validEnv = project.envs.some((e) => e.key === savedEnv) ? savedEnv : project.defaultEnv;
+    const validEnv = getProjectEnv(project)?.key ?? project.defaultEnv;
     selectedEnv.value = validEnv;
     batches.value = batchList;
     await loadAuthStatus(validEnv);
