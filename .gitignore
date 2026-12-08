@@ -19,3 +19,5 @@ output/
 .agents
 # 项目配置Config，尤其大模型的api key
 playwright-auto.config.json
+# 本地测试环境私密文档（含模型 API Key 等，不提交到 Git）
+docs/*.local.md
