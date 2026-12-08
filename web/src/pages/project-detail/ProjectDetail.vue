@@ -359,20 +359,19 @@ onMounted(async () => {
       </section>
       <section class="list-block">
         <h3>用例列表</h3>
-        <div class="table-wrap">
-          <!-- 主表保留更大的最小宽度，确保在窄窗口下真实产生横向溢出。 -->
-          <div class="case-tools">
-            <el-radio-group v-model="statusFilter" @change="(value) => changeStatusFilter(value as CaseStatusFilter)">
-              <el-radio-button v-for="option in statusOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </el-radio-button>
-            </el-radio-group>
-            <div class="batch-actions btn-shadow-sm">
-              <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('draft')">设为草稿</el-button>
-              <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('ready')">设为待启用</el-button>
-              <el-button size="small" type="success" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('active')">设为启用</el-button>
-            </div>
+        <div class="case-tools">
+          <el-radio-group v-model="statusFilter" @change="(value) => changeStatusFilter(value as CaseStatusFilter)">
+            <el-radio-button v-for="option in statusOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </el-radio-button>
+          </el-radio-group>
+          <div class="batch-actions btn-shadow-sm">
+            <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('draft')">设为草稿</el-button>
+            <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('ready')">设为待启用</el-button>
+            <el-button size="small" type="success" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('active')">设为启用</el-button>
           </div>
+        </div>
+        <div class="table-wrap">
           <el-table class="case-table" :data="filteredCases" border stripe height="100%" row-key="key" @selection-change="updateSelection">
             <el-table-column type="selection" width="44" reserve-selection />
             <el-table-column prop="name" label="用例名称" min-width="220">
@@ -489,7 +488,7 @@ onMounted(async () => {
             </div>
           </template>
           <div class="table-wrap minor-table-wrap">
-            <!-- 回收站表同样要保留足够的最小宽度，避免被容器压扁后失去横向滚动。 -->
+            <!-- 回收站表要保留足够的最小宽度，避免被容器压扁后失去横向滚动。 -->
             <el-table
               class="trash-table btn-shadow-sm"
               :data="trash"
@@ -694,7 +693,6 @@ onMounted(async () => {
   max-width: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
 }
 
 .minor-collapse {
@@ -741,6 +739,7 @@ onMounted(async () => {
 
 .minor-table-wrap {
   height: min(260px, 32vh);
+  overflow: auto;
 }
 
 .row-actions {
@@ -842,10 +841,6 @@ onMounted(async () => {
 
 .trash-actions :deep(.hard-delete-btn) {
   margin-left: auto;
-}
-
-.case-table {
-  min-width: 1400px;
 }
 
 .trash-table {
