@@ -53,7 +53,6 @@ const {
 const {
   loading,
   saving,
-  authPath,
   hasAuth,
   sessionId,
   loadAuthState,
@@ -267,12 +266,11 @@ onMounted(async () => {
             <el-button :disabled="!sessionId" :loading="saving" @click="saveAuth">我已完成登录，保存登录态</el-button>
           </div>
 
-          <el-alert v-if="authPath" class="result" type="info" :closable="false" :title="authPath" />
-          <el-alert v-if="reportPath" class="result" type="success" :closable="false" title="测试运行完成，已打开 HTML 报告">
+          <el-alert v-if="reportPath" class="result" type="success" :closable="false">
             <template #default>
               <div class="report-row">
-                <span class="report-path">{{ reportPath }}</span>
-                <el-button v-if="reportUrl" size="small" @click="openReport">打开报告</el-button>
+                <span>测试运行完成，已打开 HTML 报告</span>
+                <el-button v-if="reportUrl" size="small" type="success" plain @click="openReport">打开报告</el-button>
               </div>
             </template>
           </el-alert>
@@ -446,8 +444,21 @@ onMounted(async () => {
 }
 
 .run-card {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
+}
+
+.run-card :deep(.el-card__body) {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.run-card :deep(.el-form),
+.run-card :deep(.el-alert),
+.run-card .actions {
+  flex-shrink: 0;
 }
 
 .case-card {
@@ -469,6 +480,7 @@ onMounted(async () => {
   display: flex;
   gap: 12px;
   justify-content: space-between;
+  width: 100%;
 }
 
 .report-actions {
@@ -511,12 +523,8 @@ onMounted(async () => {
   transform: none;
 }
 
-.report-path {
-  color: #606266;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.run-card :deep(.el-alert__content) {
+  width: 100%;
 }
 
 .report-card {
