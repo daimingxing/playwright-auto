@@ -1,7 +1,51 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { delimiter, join, resolve } from 'node:path';
 
 const resolveModule = createRequire(import.meta.url).resolve;
+
+/**
+ * 解析运行时 node_modules 目录，兼容开发目录与打包后的 app/node_modules。
+ */
+export function resolveNodeModulesPath(cwd = process.cwd()) {
+  const packagedNodeModules = join(cwd, 'app', 'node_modules');
+  if (existsSync(packagedNodeModules)) {
+    return packagedNodeModules;
+  }
+
+  return join(cwd, 'node_modules');
+}
+
+/**
+ * 构造 Playwright 子进程所需的 NODE_PATH，确保外部数据目录或绿色包内的脚本均可加载 @playwright/test。
+ */
+export function createPlaywrightNodePath(cwd = process.cwd()) {
+  const nodeModulesPath = resolveNodeModulesPath(cwd);
+  return process.env.NODE_PATH ? `${nodeModulesPath}${delimiter}${process.env.NODE_PATH}` : nodeModulesPath;
+}
+
+/**
+ * 解析当前环境应使用的 Playwright 配置文件路径。
+ * 优先级：环境变量 > 绿色包 app/playwright.config.mjs > 本地编译产物 dist/playwright.config.mjs > 开发源码 playwright.config.ts。
+ */
+export function resolvePlaywrightConfigPath(cwd = process.cwd()) {
+  if (process.env.PLAYWRIGHT_AUTO_PW_CONFIG) {
+    return resolve(cwd, process.env.PLAYWRIGHT_AUTO_PW_CONFIG);
+  }
+
+  const packagedConfig = join(cwd, 'app', 'playwright.config.mjs');
+  if (existsSync(packagedConfig)) {
+    return packagedConfig;
+  }
+
+  const distConfig = join(cwd, 'dist', 'playwright.config.mjs');
+  if (existsSync(distConfig) && !existsSync(join(cwd, 'playwright.config.ts'))) {
+    return distConfig;
+  }
+
+  return 'playwright.config.ts';
+}
 
 interface PlaywrightTaskOptions extends SpawnOptions {
   allowedExitCodes?: number[];

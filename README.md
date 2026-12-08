@@ -196,10 +196,30 @@ npm run dev
 npm run typecheck
 npm run test
 npm run build
+npm run start
+npm run package:win
+npm run package:win:demo
 npm run test:e2e
 ```
 
 `npm run lint` 当前等同于 `npm run typecheck`。
+
+## 打包与分发（Windows 绿色免安装版）
+
+平台支持一键打包为 Windows 绿色免安装压缩包（内置便携版 Node.js 运行时、编译后的单端口前后端产物与离线 Chromium，无需目标机器安装 Node 或 Chrome，默认端口 `3080`）：
+
+- **纯净分发包**（默认，不含本地 `data/` 与 API Key）：
+  ```bash
+  npm run package:win
+  ```
+  产物：`release/playwright-auto-win-x64.zip`
+- **演示专用包**（带上当前本地 `data/` 项目数据与 `playwright-auto.config.json` 模型配置，解压即演示）：
+  ```bash
+  npm run package:win:demo
+  ```
+  产物：`release/playwright-auto-demo-win-x64.zip`
+- 如需自定义打包默认端口，可执行 `node scripts/package-win.mjs --port 3090`（可与 `--with-demo-data` 组合）。
+- 使用方式：解压后双击 `启动测试平台.bat` 自动启动后台服务并打开浏览器访问 `http://localhost:3080`；使用完毕双击 `停止测试平台.bat` 即可关闭。
 
 ## 目录说明
 

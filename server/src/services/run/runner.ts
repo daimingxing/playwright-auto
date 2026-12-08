@@ -1,4 +1,4 @@
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import { createRun, updateRun } from '../../lib/run-store';
 import { getProjectPath, getProjectsRoot, getRunPath } from '../../lib/path';
 import { hasCaseScriptFile, isScriptCase, listCases } from '../../lib/case-store';
@@ -7,7 +7,11 @@ import type { CaseMeta, RunConfig, RunInput } from '../../../../shared/types';
 import { getProjectAuthPath, hasProjectAuth } from '../auth-session';
 import { assertVendorBrowser, getVendorEnv } from '../playwright/vendor-browser';
 import { getAppConfig } from '../../lib/app-config';
-import { runPlaywrightTask } from '../playwright/playwright-cli';
+import {
+  createPlaywrightNodePath,
+  resolvePlaywrightConfigPath,
+  runPlaywrightTask
+} from '../playwright/playwright-cli';
 import { badRequest, notFound } from '../../lib/http-error';
 import { isReviewPassed } from '../case-review';
 
@@ -57,10 +61,8 @@ export async function runProject(projectKey: string, input: RunProjectInput = {}
   const reportPath = join(runPath, 'html-report');
   const reportUrl = createReportUrl(projectKey, run.id);
   const options = normalizeRunOptions(input);
-  const nodeModulesPath = join(process.cwd(), 'node_modules');
-  const nodePath = process.env.NODE_PATH
-    ? `${nodeModulesPath}${delimiter}${process.env.NODE_PATH}`
-    : nodeModulesPath;
+  const nodePath = createPlaywrightNodePath();
+  const configPath = resolvePlaywrightConfigPath();
   const env = {
     ...process.env,
     ...getVendorEnv(),
@@ -78,7 +80,7 @@ export async function runProject(projectKey: string, input: RunProjectInput = {}
     const result = await runPlaywrightTask([
       'test',
       '--config',
-      'playwright.config.ts',
+      configPath,
       '--workers',
       String(options.workers),
       ...files

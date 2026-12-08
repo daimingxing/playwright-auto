@@ -9,7 +9,11 @@
     "dev:server": "tsx server/src/index.ts",
     "dev:server:watch": "tsx watch server/src/index.ts",
     "build:web": "vite build --config web/vite.config.ts",
-    "build": "npm run typecheck && npm run build:web",
+    "build:server": "node scripts/build-server.mjs",
+    "build": "npm run typecheck && npm run build:web && npm run build:server",
+    "start": "node dist/server/index.mjs",
+    "package:win": "node scripts/package-win.mjs",
+    "package:win:demo": "node scripts/package-win.mjs --with-demo-data",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
@@ -19,18 +23,19 @@
   "dependencies": {
     "@earendil-works/pi-agent-core": "^1.8.0",
     "@earendil-works/pi-ai": "^1.8.0",
+    "@playwright/test": "1.60.0",
     "archiver": "^7.0.1",
     "cors": "^2.8.5",
     "element-plus": "^2.8.8",
     "exceljs": "^4.4.0",
     "express": "^4.19.2",
     "multer": "^2.5.0",
+    "typescript": "^5.7.3",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.60.0",
     "@types/archiver": "^6.0.3",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
@@ -41,7 +46,6 @@
     "concurrently": "^9.1.2",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
     "vite": "^6.0.7",
     "vitest": "^2.1.8"
   }

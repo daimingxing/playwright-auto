@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { casesRouter, trashRouter } from './routes/cases';
@@ -19,15 +21,16 @@ export function createApp() {
   const app = express();
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || isAllowedOrigin(origin)) {
-          callback(null, true);
-          return;
-        }
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const host = req.headers.host;
 
-        callback(new HttpError(403, '请求来源不允许访问本地服务'));
+      if (!origin || isSameHostOrigin(origin, host) || isAllowedOrigin(origin)) {
+        callback(null, { origin: true });
+        return;
       }
+
+      callback(new HttpError(403, '请求来源不允许访问本地服务'));
     })
   );
   app.use(express.json());
@@ -54,6 +57,8 @@ export function createApp() {
   app.use('/api/projects/:projectKey/runs', runsRouter);
   app.use('/api/projects/:projectKey/auth', authRouter);
   app.use('/api/projects/:projectKey/ai-imports', aiImportsRouter);
+
+  mountWebStatic(app);
 
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const message = error instanceof Error ? error.message : '未知错误';
@@ -92,11 +97,70 @@ function formatHttpDetails(details: unknown) {
 }
 
 /**
+ * 在存在构建后前端静态产物时启用单端口托管，并支持前端 history 路由回退。
+ */
+function mountWebStatic(app: express.Express) {
+  const webDir = resolveWebStaticDir();
+  if (!webDir) {
+    return;
+  }
+
+  const indexFile = join(webDir, 'index.html');
+  app.use(express.static(webDir));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path === '/health' || req.path === '/api' || req.path.startsWith('/api/')) {
+      next();
+      return;
+    }
+
+    res.sendFile(indexFile);
+  });
+}
+
+/**
+ * 解析前端静态资源目录：优先环境变量，其次绿色包 app/web，再次本地构建 dist/web。
+ */
+export function resolveWebStaticDir(cwd = process.cwd()): string | null {
+  const candidates = process.env.PLAYWRIGHT_AUTO_WEB_DIR
+    ? [resolve(cwd, process.env.PLAYWRIGHT_AUTO_WEB_DIR)]
+    : [join(cwd, 'app', 'web'), join(cwd, 'dist', 'web')];
+
+  for (const dir of candidates) {
+    if (existsSync(join(dir, 'index.html'))) {
+      return dir;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * 判断请求来源是否与当前服务 Host 同源（支持自定义端口和内网 IP 单端口部署）。
+ */
+function isSameHostOrigin(origin: string, host: string | undefined) {
+  if (!host) {
+    return false;
+  }
+
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * 判断请求来源是否在允许列表中。
  */
 function isAllowedOrigin(origin: string) {
   const value = normalizeOrigin(origin);
-  const origins = getAppConfig().server.corsOrigins.map(normalizeOrigin);
+  const config = getAppConfig();
+  const port = config.server.port;
+  const origins = [
+    ...config.server.corsOrigins,
+    `http://localhost:${port}`,
+    `http://127.0.0.1:${port}`
+  ].map(normalizeOrigin);
 
   return origins.includes(value);
 }

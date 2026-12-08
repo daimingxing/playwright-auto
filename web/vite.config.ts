@@ -8,7 +8,7 @@ const appConfig = getAppConfig();
 export default defineConfig({
   plugins: [vue()],
   root: resolve(process.cwd(), 'web'),
-  base: './',
+  base: '/',
   server: {
     port: 5177,
     proxy: {

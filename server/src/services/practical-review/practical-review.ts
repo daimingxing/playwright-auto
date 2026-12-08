@@ -23,7 +23,11 @@ import { getPracticalReviewWorkPath } from '../../lib/path';
 import { getProjectAuthPath, hasProjectAuth } from '../auth-session';
 import { generatePracticalReviewSpec } from './practical-review-spec';
 import { assertVendorBrowser, getVendorEnv } from '../playwright/vendor-browser';
-import { runPlaywrightTask } from '../playwright/playwright-cli';
+import {
+  createPlaywrightNodePath,
+  resolvePlaywrightConfigPath,
+  runPlaywrightTask
+} from '../playwright/playwright-cli';
 import { notFound } from '../../lib/http-error';
 
 interface PracticalReviewInput {
@@ -184,6 +188,7 @@ async function runReviewProcess(testDir: string, outputDir: string, storageState
   const reviewEnv = {
     ...process.env,
     ...getVendorEnv(),
+    NODE_PATH: createPlaywrightNodePath(),
     PLAYWRIGHT_TEST_DIR: testDir,
     PLAYWRIGHT_TEST_MATCH: 'practical-review.spec.ts',
     PLAYWRIGHT_AUTO_OUTPUT: outputDir,
@@ -191,7 +196,7 @@ async function runReviewProcess(testDir: string, outputDir: string, storageState
     PLAYWRIGHT_HEADLESS: mode === 'headless' ? 'true' : 'false',
     ...(storageState ? { PLAYWRIGHT_STORAGE_STATE: storageState } : {})
   };
-  const result = await runPlaywrightTask(['test', '--config', 'playwright.config.ts'], {
+  const result = await runPlaywrightTask(['test', '--config', resolvePlaywrightConfigPath()], {
     cwd: process.cwd(),
     env: reviewEnv,
     allowedExitCodes: [0, 1]

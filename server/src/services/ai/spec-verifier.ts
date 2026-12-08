@@ -1,7 +1,11 @@
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
-import { delimiter, join } from 'node:path';
-import { runPlaywrightTask } from '../playwright/playwright-cli';
+import { join } from 'node:path';
+import {
+  createPlaywrightNodePath,
+  resolvePlaywrightConfigPath,
+  runPlaywrightTask
+} from '../playwright/playwright-cli';
 import { assertVendorBrowser, getVendorEnv } from '../playwright/vendor-browser';
 
 export interface VerifySpecOptions {
@@ -80,10 +84,8 @@ export async function verifySpecCode(options: VerifySpecOptions): Promise<Verify
   const storageState =
     options.storageStatePath && existsSync(options.storageStatePath) ? options.storageStatePath : '';
 
-  const nodeModulesPath = join(process.cwd(), 'node_modules');
-  const nodePath = process.env.NODE_PATH
-    ? `${nodeModulesPath}${delimiter}${process.env.NODE_PATH}`
-    : nodeModulesPath;
+  const nodePath = createPlaywrightNodePath();
+  const configPath = resolvePlaywrightConfigPath();
 
   const env = {
     ...process.env,
@@ -100,7 +102,7 @@ export async function verifySpecCode(options: VerifySpecOptions): Promise<Verify
 
   try {
     const result = await runPlaywrightTask(
-      ['test', '--config', 'playwright.config.ts', '--workers', '1', '--timeout', '35000'],
+      ['test', '--config', configPath, '--workers', '1', '--timeout', '35000'],
       {
         cwd: process.cwd(),
         env,

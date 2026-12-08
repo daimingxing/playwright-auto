@@ -14,6 +14,10 @@ npm run test
 npm test -- tests/web/case-editor.test.ts
 npm run build
 npm run build:web
+npm run build:server
+npm run start
+npm run package:win
+npm run package:win:demo
 npm run test:e2e
 ```
 
@@ -28,8 +32,12 @@ npm run test:e2e
 - `npm run typecheck`：执行 TypeScript 类型检查。
 - `npm run test`：执行全部 Vitest 测试。
 - `npm test -- <测试文件>`：执行指定测试文件，适合局部迭代。
-- `npm run build`：先执行类型检查，再构建前端产物。
+- `npm run build`：先执行类型检查，再构建前端产物与后端编译产物（`dist/web`、`dist/server/index.mjs`、`dist/playwright.config.mjs`）。
 - `npm run build:web`：只构建前端产物。
+- `npm run build:server`：使用 esbuild 编译后端与独立 Playwright 配置。
+- `npm run start`：以单端口生产模式启动编译后的 `dist/server/index.mjs`（自动托管 `dist/web`）。
+- `npm run package:win`：打包 Windows 绿色免安装纯净包到 `release/playwright-auto-win-x64.zip`（默认端口 `3080`，不含本地数据与 API Key）。
+- `npm run package:win:demo`：打包 Windows 绿色免安装演示包到 `release/playwright-auto-demo-win-x64.zip`（带入当前 `data/` 与 `playwright-auto.config.json`）。
 - `npm run test:e2e`：执行 Playwright 端到端测试。
 
 ## 运行地址
