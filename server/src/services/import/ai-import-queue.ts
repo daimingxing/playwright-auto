@@ -286,6 +286,7 @@ export class AiImportQueueManager {
         stepsUsed: result.stepsUsed,
         verifyAttempts: result.verifyAttempts,
         durationMs: result.durationMs,
+        detectedUiFrameworks: result.detectedUiFrameworks,
         screenshots: result.screenshots,
         timeline: result.timeline,
         specCode: result.specCode

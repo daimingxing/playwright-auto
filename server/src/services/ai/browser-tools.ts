@@ -5,12 +5,15 @@ import type { ImageContent, TextContent } from '@earendil-works/pi-ai';
 import type { Locator, Page } from '@playwright/test';
 import type { AiBrowserSession } from './browser-session';
 import { capturePageSnapshot, resolveRefLocator, suggestVerifiedLocator } from './page-snapshot';
+import { detectPageUiAdapters, type UiFrameworkAdapter } from './ui-adapters';
 
 export interface CreateBrowserToolsOptions {
   session: AiBrowserSession;
   artifactDir: string;
   includeImagesInToolResult?: boolean;
   onScreenshotSaved?: (fileName: string, label: string) => void;
+  onUiAdaptersDetected?: (adapters: UiFrameworkAdapter[]) => UiFrameworkAdapter[];
+  getDetectedAdapters?: () => UiFrameworkAdapter[];
 }
 
 const DEFAULT_ACTION_TIMEOUT_MS = 10000;
@@ -19,8 +22,28 @@ const DEFAULT_ACTION_TIMEOUT_MS = 10000;
  * 构造供 AI Agent 探索页面使用的受控 Playwright 浏览器工具集。
  */
 export function createBrowserTools(options: CreateBrowserToolsOptions): AgentTool<any>[] {
-  const { session, artifactDir, includeImagesInToolResult = false, onScreenshotSaved } = options;
+  const {
+    session,
+    artifactDir,
+    includeImagesInToolResult = false,
+    onScreenshotSaved,
+    onUiAdaptersDetected,
+    getDetectedAdapters
+  } = options;
   let screenshotSeq = 0;
+
+  const probeUiAdapters = async (page: Page): Promise<string> => {
+    const matched = await detectPageUiAdapters(page);
+    if (matched.length === 0 || !onUiAdaptersDetected) {
+      return '';
+    }
+    const newlyDetected = onUiAdaptersDetected(matched);
+    if (newlyDetected.length === 0) {
+      return '';
+    }
+    const labels = newlyDetected.map((item) => item.label).join('、');
+    return `\n[自动识别页面 UI 框架：${labels}，已自动加载对应控件适配指引]`;
+  };
 
   const resolveTarget = async (params: { ref?: string; locator?: string }): Promise<{ desc: string; locator: Locator }> => {
     const page = session.getPage();
@@ -59,7 +82,10 @@ export function createBrowserTools(options: CreateBrowserToolsOptions): AgentToo
         timeout: 30000
       });
       await page.waitForTimeout(400);
-      return textResult(`已打开页面：${page.url()}（标题：${(await page.title().catch(() => '')) || '无'}）`);
+      const uiNotice = await probeUiAdapters(page);
+      return textResult(
+        `已打开页面：${page.url()}（标题：${(await page.title().catch(() => '')) || '无'}）${uiNotice}`
+      );
     }
   };
 
@@ -76,11 +102,12 @@ export function createBrowserTools(options: CreateBrowserToolsOptions): AgentToo
     },
     async execute(_id, params: { filter?: string; maxNodes?: number } = {}) {
       const page = session.getPage();
+      const uiNotice = await probeUiAdapters(page);
       const snapshot = await capturePageSnapshot(page, {
         filter: params.filter,
         maxNodes: params.maxNodes
       });
-      return textResult(snapshot.text, {
+      return textResult(`${snapshot.text}${uiNotice}`, {
         url: snapshot.url,
         elementCount: snapshot.elements.length,
         truncated: snapshot.truncated
@@ -176,14 +203,15 @@ export function createBrowserTools(options: CreateBrowserToolsOptions): AgentToo
       await locator.click({ timeout: DEFAULT_ACTION_TIMEOUT_MS });
       await page.waitForTimeout(250);
 
-      const optionClicked = await clickDropdownOption(page, targetOption);
-      if (!optionClicked) {
+      const activeAdapters = getDetectedAdapters?.() ?? [];
+      const matchedSelector = await clickDropdownOption(page, targetOption, activeAdapters);
+      if (!matchedSelector) {
         throw new Error(`已展开下拉 ${desc}，但未找到可见选项 "${targetOption}"，建议调用 browser_snapshot 查看实际选项`);
       }
 
       await page.waitForTimeout(200);
       return textResult(
-        `已在下拉 ${desc} 选择 "${targetOption}"${hint} | 选项点击建议: page.locator('.k-animation-container:visible .k-item, [role="option"]:visible').filter({ hasText: /^${escapeRegExp(targetOption)}$/ }).first().click()`
+        `已在下拉 ${desc} 选择 "${targetOption}"${hint} | 选项点击建议: page.locator('${matchedSelector}').filter({ hasText: /^${escapeRegExp(targetOption)}$/ }).first().click()`
       );
     }
   };
@@ -343,32 +371,38 @@ export function createBrowserTools(options: CreateBrowserToolsOptions): AgentToo
 }
 
 /**
- * 在当前展开的自定义下拉弹层中匹配并点击目标选项。
+ * 在当前展开的自定义下拉弹层中匹配并点击目标选项，返回命中的选择器以便生成脚本建议。
  */
-async function clickDropdownOption(page: Page, optionText: string): Promise<boolean> {
-  const popupContainers = [
+async function clickDropdownOption(
+  page: Page,
+  optionText: string,
+  adapters: UiFrameworkAdapter[] = []
+): Promise<string | null> {
+  const adapterSelectors = adapters.flatMap((adapter) => adapter.dropdownOptionSelectors ?? []);
+  const fallbackSelectors = [
     '.k-animation-container:visible .k-item',
     '.k-list-container:visible li',
     '[role="listbox"]:visible [role="option"]',
     '.el-select-dropdown:visible .el-select-dropdown__item',
     '.ant-select-dropdown:visible .ant-select-item-option'
   ];
+  const popupContainers = Array.from(new Set([...adapterSelectors, ...fallbackSelectors]));
 
   for (const selector of popupContainers) {
     const exactMatch = page.locator(selector).filter({ hasText: new RegExp(`^\\s*${escapeRegExp(optionText)}\\s*$`) }).first();
     if ((await exactMatch.count()) > 0 && (await exactMatch.isVisible().catch(() => false))) {
       await exactMatch.click({ timeout: 5000 });
-      return true;
+      return selector;
     }
 
     const partialMatch = page.locator(selector).filter({ hasText: optionText }).first();
     if ((await partialMatch.count()) > 0 && (await partialMatch.isVisible().catch(() => false))) {
       await partialMatch.click({ timeout: 5000 });
-      return true;
+      return selector;
     }
   }
 
-  return false;
+  return null;
 }
 
 function escapeRegExp(value: string): string {

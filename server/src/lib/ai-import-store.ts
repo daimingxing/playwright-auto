@@ -74,6 +74,7 @@ export function toAiImportItemSummary(item: AiImportItemDetail): AiImportItemSum
     verifyAttempts: item.verifyAttempts,
     durationMs: item.durationMs,
     screenshotCount: item.screenshots.length,
+    detectedUiFrameworks: item.detectedUiFrameworks,
     updatedAt: item.updatedAt
   };
 }

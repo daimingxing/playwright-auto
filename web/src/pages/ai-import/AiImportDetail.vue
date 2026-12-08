@@ -70,6 +70,18 @@ const progress = computed(() =>
 
 const isRunning = computed(() => batch.value?.status === "running");
 
+const batchDetectedUiFrameworks = computed(() => {
+  const seen = new Map<string, string>();
+  for (const item of items.value) {
+    for (const fw of item.detectedUiFrameworks ?? []) {
+      if (!seen.has(fw.id)) {
+        seen.set(fw.id, fw.label);
+      }
+    }
+  }
+  return Array.from(seen.entries()).map(([id, label]) => ({ id, label }));
+});
+
 const screenshotUrls = computed(() => {
   if (!activeItem.value) {
     return [];
@@ -253,6 +265,18 @@ onBeforeUnmount(() => {
             <span class="meta-item">模型：{{ batch.modelName }}</span>
             <span class="meta-item">模式：{{ batch.mode === "headed" ? "有头" : "无头" }}</span>
             <span class="meta-item">开始时间：{{ formatDateTime(batch.createdAt) }}</span>
+            <span v-if="batchDetectedUiFrameworks.length > 0" class="meta-item ui-framework-meta">
+              <span>识别 UI 框架：</span>
+              <el-tag
+                v-for="fw in batchDetectedUiFrameworks"
+                :key="fw.id"
+                type="primary"
+                effect="plain"
+                size="small"
+              >
+                {{ fw.label }}
+              </el-tag>
+            </span>
           </div>
           <div class="summary-counts">
             <span>总计 {{ batch.counts.total }}</span>
@@ -385,6 +409,20 @@ onBeforeUnmount(() => {
 
           <h4>原始用例信息</h4>
           <el-descriptions :column="1" border size="small" class="mb-16">
+            <el-descriptions-item label="识别 UI 框架">
+              <div v-if="(activeItem.detectedUiFrameworks ?? []).length > 0" class="ui-framework-tags">
+                <el-tag
+                  v-for="fw in activeItem.detectedUiFrameworks"
+                  :key="fw.id"
+                  type="primary"
+                  effect="plain"
+                  size="small"
+                >
+                  {{ fw.label }}
+                </el-tag>
+              </div>
+              <span v-else class="muted">通用 Web / 标准 HTML（未命中特定组件库）</span>
+            </el-descriptions-item>
             <el-descriptions-item label="入口页面">{{ activeItem.input.entry }}</el-descriptions-item>
             <el-descriptions-item v-if="activeItem.input.precondition" label="前置条件">
               {{ activeItem.input.precondition }}
@@ -602,6 +640,14 @@ onBeforeUnmount(() => {
 
 .muted {
   color: #6b7280;
+}
+
+.ui-framework-meta,
+.ui-framework-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .text-success {

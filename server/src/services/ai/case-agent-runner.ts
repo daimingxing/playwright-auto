@@ -20,6 +20,7 @@ import { createBrowserTools } from './browser-tools';
 import { resolveAiModelRuntime, type ResolvedAiModelRuntime } from './pi-model';
 import { readProjectAiPrompt } from './project-prompt';
 import { verifySpecCode, type VerifySpecOptions, type VerifySpecResult } from './spec-verifier';
+import { toDetectedUiFrameworks, type UiFrameworkAdapter } from './ui-adapters';
 
 export interface RunAiCaseOptions {
   projectKey: string;
@@ -149,6 +150,29 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
   let lastVerifiedSpec: string | null = null;
   let lastAttemptedSpec: string | null = null;
   let finishDecision: FinishDecision | null = null;
+  const detectedAdapters: UiFrameworkAdapter[] = [];
+  let appliedAdapterCount = 0;
+
+  const registerDetectedAdapters = (matched: UiFrameworkAdapter[]): UiFrameworkAdapter[] => {
+    const newlyDetected: UiFrameworkAdapter[] = [];
+    for (const adapter of matched) {
+      if (!detectedAdapters.some((existing) => existing.id === adapter.id)) {
+        detectedAdapters.push(adapter);
+        newlyDetected.push(adapter);
+      }
+    }
+    if (newlyDetected.length > 0) {
+      const labels = newlyDetected.map((item) => item.label).join('、');
+      pushEvent({
+        type: 'status',
+        title: `自动识别 UI 框架：${labels}`,
+        detail: `已动态注入 ${labels} 专属控件适配指引`
+      });
+    }
+    return newlyDetected;
+  };
+
+  const getDetectedUiFrameworks = () => toDetectedUiFrameworks(detectedAdapters);
 
   const verifyFn = options.overrides?.verifySpec ?? verifySpecCode;
 
@@ -172,7 +196,9 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
         session: session as AiBrowserSession,
         artifactDir: options.artifactDir,
         includeImagesInToolResult: includeImages,
-        onScreenshotSaved: (fileName, label) => recordScreenshot(fileName, label)
+        onScreenshotSaved: (fileName, label) => recordScreenshot(fileName, label),
+        onUiAdaptersDetected: registerDetectedAdapters,
+        getDetectedAdapters: () => detectedAdapters
       });
 
     const saveAndVerifyTool: AgentTool<any> = {
@@ -319,6 +345,21 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
       streamFn: runtime.streamFn,
       getApiKey: () => runtime.apiKey,
       toolExecution: 'sequential',
+      prepareRequest: ({ context }) => {
+        if (detectedAdapters.length === appliedAdapterCount) {
+          return undefined;
+        }
+        appliedAdapterCount = detectedAdapters.length;
+        return {
+          context: {
+            ...context,
+            systemPrompt: buildAiTestSystemPrompt(
+              projectPrompt,
+              detectedAdapters.map((adapter) => adapter.promptSection)
+            )
+          }
+        };
+      },
       beforeToolCall: async ({ toolCall }) => {
         if (finishDecision) {
           return { block: true, reason: '用例已提交最终结论', terminate: true };
@@ -384,6 +425,7 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
         summary,
         failureCategory: 'agent-blocked',
         specCode: lastAttemptedSpec ?? undefined,
+        detectedUiFrameworks: getDetectedUiFrameworks(),
         screenshots,
         timeline,
         stepsUsed,
@@ -419,6 +461,7 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
         summary: decision.summary,
         caseKey: savedCaseKey,
         specCode: lastVerifiedSpec,
+        detectedUiFrameworks: getDetectedUiFrameworks(),
         screenshots,
         timeline,
         stepsUsed,
@@ -435,6 +478,7 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
         summary: decision.summary,
         failureCategory: decision.failureCategory ?? 'agent-blocked',
         specCode: lastAttemptedSpec ?? undefined,
+        detectedUiFrameworks: getDetectedUiFrameworks(),
         screenshots,
         timeline,
         stepsUsed,
@@ -460,6 +504,7 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
       summary: fallbackSummary,
       failureCategory: 'agent-blocked',
       specCode: lastAttemptedSpec ?? undefined,
+      detectedUiFrameworks: getDetectedUiFrameworks(),
       screenshots,
       timeline,
       stepsUsed,
@@ -485,6 +530,7 @@ export async function runAiCase(options: RunAiCaseOptions): Promise<AiCaseRunRes
       summary: `执行异常：${message}`,
       failureCategory: 'agent-blocked',
       specCode: lastAttemptedSpec ?? undefined,
+      detectedUiFrameworks: getDetectedUiFrameworks(),
       screenshots,
       timeline,
       stepsUsed,

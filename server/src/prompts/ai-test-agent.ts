@@ -1,12 +1,17 @@
 import type { AiCaseInput } from '../../../shared/types';
 
 /**
- * 拼装 AI 测试 Agent 系统提示词（系统通用规范 + 项目级避坑提示词）。
+ * 拼装 AI 测试 Agent 系统提示词（系统通用规范 + 自动识别的 UI 框架适配指引 + 项目级业务提示词）。
  */
-export function buildAiTestSystemPrompt(projectPrompt?: string): string {
+export function buildAiTestSystemPrompt(projectPrompt?: string, uiAdapterPrompts: string[] = []): string {
   const sections = [SYSTEM_PROMPT_BODY.trim()];
-  const trimmedProjectPrompt = projectPrompt?.trim();
 
+  const validUiPrompts = uiAdapterPrompts.map((item) => item.trim()).filter(Boolean);
+  if (validUiPrompts.length > 0) {
+    sections.push(`## 自动识别的 UI 框架适配指引\n\n${validUiPrompts.join('\n\n')}`);
+  }
+
+  const trimmedProjectPrompt = projectPrompt?.trim();
   if (trimmedProjectPrompt) {
     sections.push(`## 项目级补充指引（来自当前项目维护者）\n\n${trimmedProjectPrompt}`);
   }
@@ -67,7 +72,6 @@ const SYSTEM_PROMPT_BODY = `
      - 若需自行补充断言定位器，优先使用语义定位器（\`getByRole\`、\`getByLabel\`、\`getByPlaceholder\`、\`getByText\`、弹窗容器内精确范围定位），避免脆弱的绝对 XPath 或随机动态 ID。
      - 跳转入口时优先使用相对路径（\`await page.goto('/...')\`），并在操作前等待关键按钮或输入框可见，避免异步控件未挂载完成。
      - 探索下拉框时优先直接使用 \`browser_select\` 工具；断言弹窗关闭时优先使用 \`toBeHidden()\` 而非 \`toHaveCount(0)\`（许多前端框架关闭弹窗时仅隐藏 DOM 而不移除）。
-     - 若快照提示表格包含左侧锁定列（如 \`.k-grid-content-locked\`），行复选框与数据列分属两个 \`tbody\`、按行下标一一对应，切勿在数据行内部直接查找 checkbox。
    - 脚本必须以 \`import { test, expect } from '@playwright/test';\` 开头，且至少包含一个 \`test('...', async ({ page }) => { ... })\`。
 
 4. **独立复跑自证与自修**

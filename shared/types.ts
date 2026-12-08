@@ -401,12 +401,18 @@ export interface AiCaseInput {
   extraHint?: string;
 }
 
+export interface DetectedUiFramework {
+  id: string;
+  label: string;
+}
+
 export interface AiCaseRunResult {
   status: 'passed' | 'failed' | 'aborted';
   summary: string;
   failureCategory?: AiFailureCategory;
   caseKey?: string;
   specCode?: string;
+  detectedUiFrameworks?: DetectedUiFramework[];
   screenshots: string[];
   timeline: AiTimelineEvent[];
   stepsUsed: number;
@@ -483,6 +489,7 @@ export interface AiImportItemSummary {
   verifyAttempts: number;
   durationMs: number;
   screenshotCount: number;
+  detectedUiFrameworks?: DetectedUiFramework[];
   updatedAt: string;
 }
 
