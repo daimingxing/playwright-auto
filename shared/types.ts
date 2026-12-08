@@ -413,3 +413,87 @@ export interface AiCaseRunResult {
   verifyAttempts: number;
   durationMs: number;
 }
+
+export type AiImportBatchStatus = 'running' | 'completed' | 'cancelled' | 'failed';
+
+export type AiImportItemStatus = 'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
+
+export interface AiImportParseError {
+  rowNumber: number;
+  message: string;
+}
+
+export interface AiImportPreviewItem extends AiCaseInput {
+  rowNumber: number;
+  duplicateCaseKey?: string;
+  willSkip: boolean;
+}
+
+export interface AiImportPreviewResult {
+  fileName: string;
+  sheetName: string;
+  totalCount: number;
+  runnableCount: number;
+  skippedCount: number;
+  items: AiImportPreviewItem[];
+  errors: AiImportParseError[];
+}
+
+export interface AiImportBatchCounts {
+  total: number;
+  pending: number;
+  running: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  cancelled: number;
+}
+
+export interface AiImportBatchMeta {
+  id: string;
+  projectKey: string;
+  fileName: string;
+  envKey: string;
+  envBaseUrl: string;
+  modelId: string;
+  modelName: string;
+  mode: RunMode;
+  status: AiImportBatchStatus;
+  counts: AiImportBatchCounts;
+  createdAt: string;
+  updatedAt: string;
+  finishedAt?: string;
+  cancelReason?: string;
+}
+
+export interface AiImportItemSummary {
+  id: string;
+  batchId: string;
+  rowNumber: number;
+  externalId: string;
+  module: string;
+  name: string;
+  entry: string;
+  status: AiImportItemStatus;
+  caseKey?: string;
+  existingCaseKey?: string;
+  failureCategory?: AiFailureCategory;
+  summary: string;
+  stepsUsed: number;
+  verifyAttempts: number;
+  durationMs: number;
+  screenshotCount: number;
+  updatedAt: string;
+}
+
+export interface AiImportItemDetail extends AiImportItemSummary {
+  input: AiCaseInput;
+  screenshots: string[];
+  timeline: AiTimelineEvent[];
+  specCode?: string;
+}
+
+export interface AiImportBatchDetail {
+  batch: AiImportBatchMeta;
+  items: AiImportItemSummary[];
+}

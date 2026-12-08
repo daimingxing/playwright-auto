@@ -1,6 +1,6 @@
 # 03: Excel 模板、去重解析与后台串行队列接口
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02
 
 ## 目标
