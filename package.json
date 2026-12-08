@@ -17,6 +17,8 @@
     "postinstall": "node scripts/install-browsers.mjs"
   },
   "dependencies": {
+    "@earendil-works/pi-agent-core": "^1.8.0",
+    "@earendil-works/pi-ai": "^1.8.0",
     "archiver": "^7.0.1",
     "cors": "^2.8.5",
     "element-plus": "^2.8.8",

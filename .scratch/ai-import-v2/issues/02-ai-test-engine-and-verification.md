@@ -1,6 +1,6 @@
 # 02: AI 测试与独立复跑自证引擎（核心引擎 + 真机闸门）
 
-Status: ready-for-agent
+Status: done
 Blocked by: 01
 
 ## 目标

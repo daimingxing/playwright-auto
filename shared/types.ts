@@ -371,3 +371,45 @@ export interface AuthState {
   path: string;
   createdAt: string;
 }
+
+export type AiFailureCategory = 'app-bug' | 'case-or-data' | 'agent-blocked';
+
+export type AiTimelineEventType = 'status' | 'tool_start' | 'tool_end' | 'verify' | 'screenshot' | 'error';
+
+export interface AiTimelineEvent {
+  id: string;
+  timestamp: string;
+  type: AiTimelineEventType;
+  title: string;
+  detail?: string;
+  toolName?: string;
+  isError?: boolean;
+  durationMs?: number;
+  screenshotFile?: string;
+}
+
+export interface AiCaseInput {
+  externalId: string;
+  module?: string;
+  name: string;
+  entry: string;
+  precondition?: string;
+  stepsText: string;
+  testData?: string;
+  expected: string;
+  note?: string;
+  extraHint?: string;
+}
+
+export interface AiCaseRunResult {
+  status: 'passed' | 'failed' | 'aborted';
+  summary: string;
+  failureCategory?: AiFailureCategory;
+  caseKey?: string;
+  specCode?: string;
+  screenshots: string[];
+  timeline: AiTimelineEvent[];
+  stepsUsed: number;
+  verifyAttempts: number;
+  durationMs: number;
+}

@@ -18,6 +18,7 @@ export default defineConfig({
   outputDir: `${output}/test-results`,
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL,
+    actionTimeout: Number(process.env.PLAYWRIGHT_ACTION_TIMEOUT ?? 10_000),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
