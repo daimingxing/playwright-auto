@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { createRun, updateRun } from '../../lib/run-store';
 import { getProjectPath, getRunPath } from '../../lib/path';
-import { listCases } from '../../lib/case-store';
+import { hasCaseScriptFile, isScriptCase, listCases } from '../../lib/case-store';
 import { getProject } from '../../lib/project-store';
 import type { CaseMeta, RunConfig, RunInput } from '../../../../shared/types';
 import { getProjectAuthPath, hasProjectAuth } from '../auth-session';
@@ -146,25 +146,34 @@ export async function getProjectRunFiles(projectKey: string, caseKeys?: string[]
     throw badRequest('选择的测试用例不存在或已被删除');
   }
 
-  const runnableCases = selectedCases.filter(isRunnableCase);
+  const runnableCases = selectedCases.filter((item) => isRunnableCase(projectKey, item));
 
   if (selectedKeys && runnableCases.length !== selectedCases.length) {
-    throw badRequest('选择的测试用例未启用或基础检查不通过');
+    const hasUnrunnableScript = selectedCases.some((item) => isScriptCase(item) && !isRunnableCase(projectKey, item));
+    throw badRequest(hasUnrunnableScript ? '选择的测试用例未启用或脚本文件为空' : '选择的测试用例未启用或基础检查不通过');
   }
 
   return runnableCases.map((item) => {
     const project = escapeRegExp(projectKey);
     const key = escapeRegExp(item.key);
 
-    return `.*${project}.*cases.*${key}.*case\\.spec\\.ts`;
+    return `[/\\\\]${project}[/\\\\]cases[/\\\\]${key}[/\\\\]case\\.spec\\.ts$`;
   });
 }
 
 /**
  * 判断用例是否允许进入运行中心。
  */
-function isRunnableCase(item: CaseMeta) {
-  return item.status === 'active' && isReviewPassed(item.review);
+function isRunnableCase(projectKey: string, item: CaseMeta) {
+  if (item.status !== 'active') {
+    return false;
+  }
+
+  if (isScriptCase(item)) {
+    return hasCaseScriptFile(projectKey, item.key);
+  }
+
+  return isReviewPassed(item.review);
 }
 
 /**

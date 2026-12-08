@@ -1,11 +1,30 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { Setting } from "@element-plus/icons-vue";
+import AiConfigDialog from "./components/AiConfigDialog.vue";
+
+const aiConfigOpen = ref(false);
+</script>
+
 <template>
   <main class="app-shell">
     <header class="app-header">
       <h1>Playwright 自动化测试平台</h1>
+      <div class="header-actions">
+        <el-button
+          :icon="Setting"
+          plain
+          title="AI 模型配置"
+          @click="aiConfigOpen = true"
+        >
+          模型配置
+        </el-button>
+      </div>
     </header>
     <div class="app-main">
       <router-view />
     </div>
+    <AiConfigDialog v-model="aiConfigOpen" />
   </main>
 </template>
 
@@ -30,7 +49,10 @@
 
 .app-header {
   flex: 0 0 auto;
-  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -39,6 +61,12 @@
   margin: 0;
   font-size: 22px;
   font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .app-main {

@@ -158,7 +158,7 @@ describe('运行服务', () => {
 
     const files = await getProjectRunFiles('crm');
 
-    expect(files).toEqual([`.*crm.*cases.*${item.key}.*case\\.spec\\.ts`]);
+    expect(files).toEqual([`[/\\\\]crm[/\\\\]cases[/\\\\]${item.key}[/\\\\]case\\.spec\\.ts$`]);
   });
 
   it('只生成选中用例的 Playwright 过滤参数', async () => {
@@ -172,7 +172,7 @@ describe('运行服务', () => {
 
     const files = await getProjectRunFiles('crm', [second.key]);
 
-    expect(files).toEqual([`.*crm.*cases.*${second.key}.*case\\.spec\\.ts`]);
+    expect(files).toEqual([`[/\\\\]crm[/\\\\]cases[/\\\\]${second.key}[/\\\\]case\\.spec\\.ts$`]);
     expect(files[0]).not.toContain(first.key);
   });
 
@@ -211,7 +211,7 @@ describe('运行服务', () => {
 
     const files = await getProjectRunFiles('crm');
 
-    expect(files).toEqual([`.*crm.*cases.*${active.key}.*case\\.spec\\.ts`]);
+    expect(files).toEqual([`[/\\\\]crm[/\\\\]cases[/\\\\]${active.key}[/\\\\]case\\.spec\\.ts$`]);
     expect(files[0]).not.toContain(draft.key);
   });
 
@@ -250,7 +250,7 @@ describe('运行服务', () => {
     const files = await getProjectRunFiles('crm');
     const after = await readFile(casePath, 'utf8');
 
-    expect(files).toEqual([`.*crm.*cases.*case-old.*case\\.spec\\.ts`]);
+    expect(files).toEqual([`[/\\\\]crm[/\\\\]cases[/\\\\]case-old[/\\\\]case\\.spec\\.ts$`]);
     expect(after).toBe(before);
   });
 
@@ -279,7 +279,7 @@ describe('运行服务', () => {
         'playwright.config.ts',
         '--workers',
         '4',
-        `.*crm.*cases.*${item.key}.*case\\.spec\\.ts`
+        `[/\\\\]crm[/\\\\]cases[/\\\\]${item.key}[/\\\\]case\\.spec\\.ts$`
       ]),
       expect.objectContaining({ cwd: process.cwd(), shell: false })
     );
@@ -313,7 +313,7 @@ describe('运行服务', () => {
         'playwright.config.ts',
         '--workers',
         '2',
-        `.*crm.*cases.*${item.key}.*case\\.spec\\.ts`
+        `[/\\\\]crm[/\\\\]cases[/\\\\]${item.key}[/\\\\]case\\.spec\\.ts$`
       ]),
       expect.objectContaining({
         shell: false,
@@ -353,7 +353,7 @@ describe('运行服务', () => {
         'playwright.config.ts',
         '--workers',
         '12',
-        `.*crm.*cases.*${item.key}.*case\\.spec\\.ts`
+        `[/\\\\]crm[/\\\\]cases[/\\\\]${item.key}[/\\\\]case\\.spec\\.ts$`
       ]),
       expect.objectContaining({ shell: false })
     );

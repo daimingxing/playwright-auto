@@ -4,6 +4,7 @@ import { casesRouter, trashRouter } from './routes/cases';
 import { projectsRouter } from './routes/projects';
 import { runsRouter } from './routes/runs';
 import { authRouter } from './routes/auth';
+import { configRouter } from './routes/config';
 import { recordRouter } from './routes/record';
 import { RunError } from './services/run/runner';
 import { getAppConfig } from './lib/app-config';
@@ -43,6 +44,7 @@ export function createApp() {
     });
   });
 
+  app.use('/api/config', configRouter);
   app.use('/api/projects', projectsRouter);
   app.use('/api/projects/:projectKey/cases', casesRouter);
   app.use('/api/projects/:projectKey/cases/:caseKey/record', recordRouter);

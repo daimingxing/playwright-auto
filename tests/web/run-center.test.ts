@@ -74,6 +74,28 @@ describe('运行中心用例选择工具', () => {
     expect(isRunnableCase(failed)).toBe(false);
     expect(mergeSelectedCaseKeys([active, draft, failed], [])).toEqual(['case-a']);
   });
+
+  it('启用状态的脚本型用例无需步骤基础检查也可进入运行中心', () => {
+    const scriptActive: CaseMeta = {
+      name: 'AI 脚本用例',
+      key: 'tc-wo-001',
+      mode: 'script',
+      status: 'active',
+      startPath: '/BETE03',
+      steps: [],
+      createdAt: '2026-05-22T00:00:00.000Z',
+      updatedAt: '2026-05-22T00:00:00.000Z'
+    };
+    const scriptDraft: CaseMeta = {
+      ...scriptActive,
+      key: 'tc-wo-002',
+      status: 'draft'
+    };
+
+    expect(isRunnableCase(scriptActive)).toBe(true);
+    expect(isRunnableCase(scriptDraft)).toBe(false);
+    expect(mergeSelectedCaseKeys([scriptActive, scriptDraft], [])).toEqual(['tc-wo-001']);
+  });
 });
 
 /**

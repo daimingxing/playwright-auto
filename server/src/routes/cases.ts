@@ -8,10 +8,12 @@ import {
   getCase,
   listCases,
   listTrash,
+  readCaseScript,
   removeTrashCase,
   restoreTrashCase,
   updateCase,
   updateCaseDraft,
+  updateCaseScript,
   updateCaseStatus
 } from '../lib/case-store';
 import type { CaseStatus } from '../../../shared/types';
@@ -124,6 +126,26 @@ casesRouter.delete<CaseParams>('/:caseKey/practical-reviews', async (req, res, n
       records.map((record) => rm(getPracticalReviewPath(req.params.projectKey, record.id), { recursive: true, force: true }))
     );
     res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+});
+
+casesRouter.get<CaseParams>('/:caseKey/script', async (req, res, next) => {
+  try {
+    res.json(await readCaseScript(req.params.projectKey, req.params.caseKey));
+  } catch (error) {
+    next(error);
+  }
+});
+
+casesRouter.put<CaseParams>('/:caseKey/script', async (req, res, next) => {
+  try {
+    if (typeof req.body?.script !== 'string') {
+      throw badRequest('请求参数不合法：请提供脚本源码');
+    }
+
+    res.json(await updateCaseScript(req.params.projectKey, req.params.caseKey, req.body.script));
   } catch (error) {
     next(error);
   }

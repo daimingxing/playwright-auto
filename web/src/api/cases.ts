@@ -1,4 +1,4 @@
-import type { CaseMeta, CaseStatus, PracticalReviewRecord, RunMode } from '../../../shared/types';
+import type { CaseMeta, CaseScriptPayload, CaseStatus, PracticalReviewRecord, RunMode } from '../../../shared/types';
 import { downloadFile } from './http';
 import { requestJson } from './http';
 
@@ -141,6 +141,23 @@ export function updateCase(projectKey: string, caseKey: string, input: CaseMeta)
     method: 'PUT',
     body: JSON.stringify(input)
   }).then(normalizeCase);
+}
+
+/**
+ * 读取用例的 case.spec.ts 脚本源码。
+ */
+export function getCaseScript(projectKey: string, caseKey: string) {
+  return requestJson<CaseScriptPayload>(`/api/projects/${projectKey}/cases/${caseKey}/script`);
+}
+
+/**
+ * 更新脚本型用例的 case.spec.ts 源码。
+ */
+export function updateCaseScript(projectKey: string, caseKey: string, script: string) {
+  return requestJson<CaseScriptPayload>(`/api/projects/${projectKey}/cases/${caseKey}/script`, {
+    method: 'PUT',
+    body: JSON.stringify({ script })
+  });
 }
 
 /**

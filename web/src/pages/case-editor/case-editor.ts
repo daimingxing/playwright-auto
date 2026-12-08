@@ -1,4 +1,4 @@
-import { hasStepSelector, hasStepTimeout, hasStepValue, readStepTimeout, type CaseMeta, type CaseStatus, type CaseStep, type CheckStatus, type EnvMeta, type PracticalReviewSummary, type StepTimeoutConfig, type StepType } from '../../../../shared/types';
+import { hasStepSelector, hasStepTimeout, hasStepValue, readStepTimeout, type CaseMeta, type CaseMode, type CaseStatus, type CaseStep, type CheckStatus, type EnvMeta, type PracticalReviewSummary, type StepTimeoutConfig, type StepType } from '../../../../shared/types';
 import { buildStartUrl } from '../../../../shared/url';
 import { formatDateTime } from '../../utils/time';
 
@@ -117,6 +117,22 @@ export function getStepIndexLabel(index: number) {
 }
 
 /**
+ * 判断用例是否为脚本型用例。
+ */
+export function isScriptCase(item: Pick<CaseMeta, 'mode'> | null | undefined) {
+  return item?.mode === 'script';
+}
+
+/**
+ * 显示用例类型标签（AI 脚本 vs 步骤编辑）。
+ */
+export function formatCaseMode(mode: CaseMode | undefined): { label: string; type: 'primary' | 'info' } {
+  return mode === 'script'
+    ? { label: 'AI 脚本', type: 'primary' }
+    : { label: '步骤编辑', type: 'info' };
+}
+
+/**
  * 显示用例状态。
  */
 export function formatCaseStatus(status: CaseStatus | undefined) {
@@ -127,6 +143,10 @@ export function formatCaseStatus(status: CaseStatus | undefined) {
  * 显示合成检查状态。
  */
 export function formatCheckStatus(item: CaseMeta) {
+  if (isScriptCase(item)) {
+    return { label: '脚本就绪', type: 'success' as const };
+  }
+
   return checkStatusMap[getCaseCheckStatus(item)];
 }
 

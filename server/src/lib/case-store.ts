@@ -1,19 +1,51 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { readdir, rm, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { CaseMeta, CaseStatus, CaseStep } from '../../../shared/types';
+import type { CaseImportSource, CaseMeta, CaseScriptPayload, CaseStatus } from '../../../shared/types';
 import { ensureDir, movePath, readJson, writeJson } from './fs';
 import { getCasePath, getProjectPath, getTrashPath } from './path';
-import { expirePracticalReviewIfNeeded, resolvePracticalReviewView } from './practical-review-store';
+import { resolvePracticalReviewView } from './practical-review-store';
 import { createCaseSchema } from './schema';
 import { generateSpec } from '../services/case/case-generator';
 import { isReviewPassed, reviewCase } from '../services/case-review';
-import { HttpError, badRequest } from './http-error';
+import { HttpError, badRequest, notFound } from './http-error';
 
 interface CreateCaseInput {
   name: string;
   startPath: string;
+}
+
+export interface CreateScriptCaseInput {
+  name: string;
+  startPath: string;
+  script: string;
+  status?: CaseStatus;
+  caseKey?: string;
+  source?: CaseImportSource;
+}
+
+/**
+ * 判断用例是否为脚本优先模式（AI 自主生成或直接维护 case.spec.ts）。
+ */
+export function isScriptCase(item: Pick<CaseMeta, 'mode'>): boolean {
+  return item.mode === 'script';
+}
+
+/**
+ * 检查用例目录中是否存在非空的 case.spec.ts。
+ */
+export function hasCaseScriptFile(projectKey: string, caseKey: string): boolean {
+  const specPath = join(getCasePath(projectKey, caseKey), 'case.spec.ts');
+  if (!existsSync(specPath)) {
+    return false;
+  }
+
+  try {
+    return readFileSync(specPath, 'utf8').trim().length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -40,6 +72,92 @@ export async function createCase(projectKey: string, input: CreateCaseInput) {
 }
 
 /**
+ * 创建脚本型用例并直接写入 case.spec.ts，不经过步骤生成器覆盖。
+ */
+export async function createScriptCase(projectKey: string, input: CreateScriptCaseInput): Promise<CaseMeta> {
+  const value = createCaseSchema.parse({
+    name: input.name,
+    startPath: input.startPath
+  });
+  const script = input.script?.trim() ? input.script : '';
+
+  if (!script) {
+    throw badRequest('测试脚本内容不能为空');
+  }
+
+  const caseKey = input.caseKey
+    ? await getUniqueCaseKey(projectKey, normalizeCaseKey(input.caseKey))
+    : await getNextCaseKey(projectKey);
+  const now = new Date().toISOString();
+  const item: CaseMeta = {
+    name: value.name,
+    key: caseKey,
+    mode: 'script',
+    status: readCaseStatus(input.status ?? 'active'),
+    startPath: value.startPath,
+    steps: [],
+    source: input.source,
+    createdAt: now,
+    updatedAt: now
+  };
+  const casePath = getCasePath(projectKey, caseKey);
+
+  await ensureDir(casePath);
+  await writeJson(join(casePath, 'case.json'), item);
+  await writeFile(join(casePath, 'case.spec.ts'), script, 'utf8');
+
+  return item;
+}
+
+/**
+ * 读取用例的 case.spec.ts 源码。
+ */
+export async function readCaseScript(projectKey: string, caseKey: string): Promise<CaseScriptPayload> {
+  const item = await getCase(projectKey, caseKey);
+  const specPath = join(getCasePath(projectKey, caseKey), 'case.spec.ts');
+
+  if (!existsSync(specPath)) {
+    throw notFound('测试脚本文件不存在');
+  }
+
+  const script = await readFile(specPath, 'utf8');
+
+  return {
+    script,
+    updatedAt: item.updatedAt
+  };
+}
+
+/**
+ * 直接更新脚本型用例的 case.spec.ts 源码。
+ */
+export async function updateCaseScript(projectKey: string, caseKey: string, script: string): Promise<CaseScriptPayload> {
+  const item = await readJson<CaseMeta>(join(getCasePath(projectKey, caseKey), 'case.json'));
+
+  if (!isScriptCase(item)) {
+    throw badRequest('仅脚本型用例支持直接修改源码');
+  }
+
+  if (!script.trim()) {
+    throw badRequest('测试脚本内容不能为空');
+  }
+
+  const updatedAt = new Date().toISOString();
+  const nextItem: CaseMeta = {
+    ...item,
+    updatedAt
+  };
+
+  await writeFile(join(getCasePath(projectKey, caseKey), 'case.spec.ts'), script, 'utf8');
+  await writeJson(join(getCasePath(projectKey, caseKey), 'case.json'), nextItem);
+
+  return {
+    script,
+    updatedAt
+  };
+}
+
+/**
  * 复制已有用例为新的独立用例。
  */
 export async function copyCase(projectKey: string, caseKey: string) {
@@ -49,9 +167,11 @@ export async function copyCase(projectKey: string, caseKey: string) {
   const item: CaseMeta = {
     name: await getCopyName(projectKey, source.name),
     key: nextKey,
+    mode: source.mode,
     status: 'draft',
     startPath: source.startPath,
     steps: source.steps,
+    source: source.source,
     review: source.review,
     createdAt: now,
     updatedAt: now
@@ -59,6 +179,14 @@ export async function copyCase(projectKey: string, caseKey: string) {
 
   await ensureDir(getCasePath(projectKey, nextKey));
   await writeJson(join(getCasePath(projectKey, nextKey), 'case.json'), item);
+
+  if (isScriptCase(source)) {
+    const sourceSpecPath = join(getCasePath(projectKey, caseKey), 'case.spec.ts');
+    if (existsSync(sourceSpecPath)) {
+      const content = await readFile(sourceSpecPath, 'utf8');
+      await writeFile(join(getCasePath(projectKey, nextKey), 'case.spec.ts'), content, 'utf8');
+    }
+  }
 
   return item;
 }
@@ -161,9 +289,33 @@ export async function updateCase(projectKey: string, caseKey: string, input: Cas
  */
 async function saveCase(projectKey: string, caseKey: string, input: CaseMeta, options: { generateSpecFile: boolean; status?: CaseStatus }) {
   const previous = await readJson<CaseMeta>(join(getCasePath(projectKey, caseKey), 'case.json'));
+
+  if (isScriptCase(previous)) {
+    const nextStatus = options.status ?? readCaseStatus(input.status);
+    if (nextStatus !== 'draft' && !hasCaseScriptFile(projectKey, caseKey)) {
+      throw badRequest('测试脚本文件不存在或为空，不能切换用例状态');
+    }
+
+    const item: CaseMeta = {
+      ...previous,
+      name: input.name?.trim() || previous.name,
+      startPath: input.startPath?.trim() || previous.startPath,
+      key: caseKey,
+      mode: 'script',
+      status: nextStatus,
+      steps: [],
+      updatedAt: new Date().toISOString()
+    };
+
+    await writeJson(join(getCasePath(projectKey, caseKey), 'case.json'), item);
+    return item;
+  }
+
   const item: CaseMeta = {
     ...input,
     key: caseKey,
+    mode: previous.mode,
+    source: previous.source,
     status: options.status ?? readCaseStatus(input.status),
     practicalReview: previous.practicalReview,
     updatedAt: new Date().toISOString()
@@ -188,6 +340,22 @@ async function saveCase(projectKey: string, caseKey: string, input: CaseMeta, op
  */
 export async function updateCaseStatus(projectKey: string, caseKey: string, status: CaseStatus) {
   const item = await syncCaseDerivedState(projectKey, caseKey);
+
+  if (isScriptCase(item)) {
+    if (status !== 'draft' && !hasCaseScriptFile(projectKey, caseKey)) {
+      throw badRequest('测试脚本文件不存在或为空，不能切换用例状态');
+    }
+
+    const nextItem: CaseMeta = {
+      ...item,
+      status,
+      updatedAt: new Date().toISOString()
+    };
+
+    await writeJson(join(getCasePath(projectKey, caseKey), 'case.json'), nextItem);
+    return nextItem;
+  }
+
   assertCaseStatusAllowed(item, status);
 
   const nextItem: CaseMeta = {
@@ -372,6 +540,23 @@ function padNumber(value: number) {
 }
 
 /**
+ * 将外部编号规整为安全目录名，不满足规范时回退随机标识。
+ */
+function normalizeCaseKey(raw: string) {
+  const slug = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  if (slug && /^[a-z0-9]/.test(slug)) {
+    return /^[a-z]/.test(slug) ? slug : `case-${slug}`;
+  }
+
+  return createCaseKey();
+}
+
+/**
  * 写入可迁移的 Playwright 测试文件。
  */
 async function writeSpec(projectKey: string, item: CaseMeta, caseKey = item.key) {
@@ -386,6 +571,15 @@ function deriveCaseView(item: CaseMeta) {
     ...item,
     status: readCaseStatus(item.status)
   };
+  const statusDirty = item.status !== itemWithStatus.status;
+
+  if (isScriptCase(itemWithStatus)) {
+    return {
+      item: itemWithStatus,
+      dirty: statusDirty
+    };
+  }
+
   const nextItem = itemWithStatus.review || itemWithStatus.steps.length === 0
     ? itemWithStatus
     : {
@@ -393,7 +587,6 @@ function deriveCaseView(item: CaseMeta) {
         review: reviewCase(itemWithStatus)
       };
   const reviewDirty = !item.review && item.steps.length > 0;
-  const statusDirty = item.status !== nextItem.status;
   const practicalResult = resolvePracticalReviewView(nextItem);
 
   return {

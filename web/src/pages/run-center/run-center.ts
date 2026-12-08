@@ -1,7 +1,7 @@
 import type { CaseMeta, PracticalReviewSummary } from '../../../../shared/types';
 import { resolveApiUrl } from '../../api/http';
 import { formatDateTime } from '../../utils/time';
-import { getCaseCheckStatus } from '../case-editor/case-editor';
+import { getCaseCheckStatus, isScriptCase } from '../case-editor/case-editor';
 
 /**
  * 合并用例列表和当前选择，首次加载时默认选中全部用例。
@@ -54,7 +54,15 @@ export function getSelectedKeys(rows: CaseMeta[]) {
  * 判断用例是否允许进入运行中心。
  */
 export function isRunnableCase(item: CaseMeta) {
-  return item.status === 'active' && getCaseCheckStatus(item) !== 'review-failed' && getCaseCheckStatus(item) !== 'unchecked';
+  if (item.status !== 'active') {
+    return false;
+  }
+
+  if (isScriptCase(item)) {
+    return true;
+  }
+
+  return getCaseCheckStatus(item) !== 'review-failed' && getCaseCheckStatus(item) !== 'unchecked';
 }
 
 /**

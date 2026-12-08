@@ -50,6 +50,12 @@ describe('应用配置', () => {
           action: 2000,
           wait: 1000
         }
+      },
+      ai: {
+        defaultModelId: '',
+        maxSteps: 40,
+        caseTimeoutMs: 180000,
+        models: []
       }
     });
   });
@@ -107,6 +113,12 @@ describe('应用配置', () => {
           action: 3000,
           wait: 1500
         }
+      },
+      ai: {
+        defaultModelId: '',
+        maxSteps: 40,
+        caseTimeoutMs: 180000,
+        models: []
       }
     });
   });
@@ -163,8 +175,83 @@ describe('应用配置', () => {
           action: 3000,
           wait: 1500
         }
+      },
+      ai: {
+        defaultModelId: '',
+        maxSteps: 40,
+        caseTimeoutMs: 180000,
+        models: []
       }
     });
+  });
+
+  it('读取并保存多模型 AI 配置时不破坏其它配置段且保留原密钥', async () => {
+    await writeConfig({
+      server: { port: 3100 },
+      customSection: { keep: true }
+    });
+    const { getAiConfigView, getAppConfig, saveAiConfig } = await importFreshConfig();
+
+    const saved = saveAiConfig({
+      defaultModelId: 'gpt-6.2-sol',
+      maxSteps: 50,
+      caseTimeoutMs: 240000,
+      models: [
+        {
+          id: 'deepseek-flash',
+          name: 'DeepSeek Flash',
+          provider: 'openai',
+          baseUrl: 'https://api.deepseek.com',
+          apiKey: 'sk-1234567890abcdef',
+          model: 'deepseek-flash',
+          reasoningEffort: 'high'
+        },
+        {
+          id: 'gpt-6.2-sol',
+          name: 'GPT-6.2 Sol',
+          provider: 'openai',
+          baseUrl: 'https://frapi.centos.hk/v1',
+          apiKey: 'sk-abcdef1234567890',
+          model: 'gpt-6.2-sol',
+          reasoningEffort: 'medium',
+          contextWindow: 128000
+        }
+      ]
+    });
+
+    expect(saved.defaultModelId).toBe('gpt-6.2-sol');
+    expect(saved.models[0].hasApiKey).toBe(true);
+    expect(saved.models[0].apiKeyMasked).toBe('sk-***cdef');
+    expect('apiKey' in saved.models[0]).toBe(false);
+
+    saveAiConfig({
+      defaultModelId: 'deepseek-flash',
+      models: [
+        {
+          id: 'deepseek-flash',
+          name: 'DeepSeek Flash 更新版',
+          provider: 'openai',
+          baseUrl: 'https://api.deepseek.com',
+          apiKey: '',
+          model: 'deepseek-flash',
+          reasoningEffort: 'high'
+        }
+      ]
+    });
+
+    const full = getAppConfig();
+    expect(full.server.port).toBe(3100);
+    expect(full.ai.defaultModelId).toBe('deepseek-flash');
+    expect(full.ai.models).toHaveLength(1);
+    expect(full.ai.models[0].apiKey).toBe('sk-1234567890abcdef');
+
+    const view = getAiConfigView();
+    expect(view.models[0].name).toBe('DeepSeek Flash 更新版');
+    expect(view.models[0].hasApiKey).toBe(true);
+
+    const { readFile } = await import('node:fs/promises');
+    const rawFile = JSON.parse(await readFile(process.env.PLAYWRIGHT_AUTO_CONFIG!, 'utf8'));
+    expect(rawFile.customSection).toEqual({ keep: true });
   });
 
   it('配置文件损坏时会直接报错并暴露路径', async () => {

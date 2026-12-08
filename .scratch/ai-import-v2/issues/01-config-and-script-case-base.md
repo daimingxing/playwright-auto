@@ -1,6 +1,6 @@
 # 01: 模型配置互通与脚本型用例底座
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 
 ## 目标

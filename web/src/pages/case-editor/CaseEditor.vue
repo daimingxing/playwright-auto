@@ -17,6 +17,7 @@ import {
   DocumentChecked
 } from "@element-plus/icons-vue";
 import LocatorBuilderDrawer from "../../components/LocatorBuilderDrawer.vue";
+import ScriptCaseEditor from "./ScriptCaseEditor.vue";
 import type {
   CaseMeta,
   CaseStep,
@@ -424,8 +425,14 @@ onMounted(loadCase);
 </script>
 
 <template>
+  <ScriptCaseEditor
+    v-if="item && item.mode === 'script'"
+    :project-key="projectKey"
+    :case-item="item"
+    @updated="item = $event"
+  />
   <section
-    v-if="item"
+    v-else-if="item"
     v-loading="practicalReviewing"
     class="page"
     element-loading-background="rgba(255, 255, 255, 0.2)"

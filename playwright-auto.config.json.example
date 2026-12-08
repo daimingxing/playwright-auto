@@ -25,5 +25,21 @@
       "action": 2000,
       "wait": 1000
     }
+  },
+  "ai": {
+    "defaultModelId": "default-model",
+    "maxSteps": 40,
+    "caseTimeoutMs": 180000,
+    "models": [
+      {
+        "id": "default-model",
+        "name": "默认模型",
+        "provider": "openai",
+        "baseUrl": "https://api.openai.com/v1",
+        "apiKey": "",
+        "model": "gpt-4.1",
+        "reasoningEffort": "high"
+      }
+    ]
   }
 }

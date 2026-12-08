@@ -30,6 +30,7 @@ import { projectUi, type CaseStatusFilter } from "../../state/project-ui";
 import { getErrorIssues, getErrorMessage } from "../../utils/error";
 import {
   formatCaseCreatedTime,
+  formatCaseMode,
   formatCaseStatus,
   formatCheckStatus,
 } from "../case-editor/case-editor";
@@ -374,17 +375,26 @@ onMounted(async () => {
         <div class="table-wrap">
           <el-table class="case-table" :data="filteredCases" border stripe height="100%" row-key="key" @selection-change="updateSelection">
             <el-table-column type="selection" width="44" reserve-selection />
-            <el-table-column prop="name" label="用例名称" min-width="220">
+            <el-table-column prop="name" label="用例名称" min-width="240">
               <template #default="{ row }">
-                <span
-                  class="case-name-link"
-                  title="双击编辑用例"
-                  @dblclick="
-                    router.push(`/projects/${projectKey}/cases/${row.key}`)
-                  "
-                >
-                  {{ row.name }}
-                </span>
+                <div class="case-name-cell">
+                  <el-tag
+                    :type="formatCaseMode(row.mode).type"
+                    size="small"
+                    effect="light"
+                  >
+                    {{ formatCaseMode(row.mode).label }}
+                  </el-tag>
+                  <span
+                    class="case-name-link"
+                    title="双击查看或编辑用例"
+                    @dblclick="
+                      router.push(`/projects/${projectKey}/cases/${row.key}`)
+                    "
+                  >
+                    {{ row.name }}
+                  </span>
+                </div>
               </template>
             </el-table-column>
             <el-table-column
@@ -740,6 +750,13 @@ onMounted(async () => {
 .minor-table-wrap {
   height: min(260px, 32vh);
   overflow: auto;
+}
+
+.case-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .row-actions {

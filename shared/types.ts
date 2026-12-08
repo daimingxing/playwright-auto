@@ -45,6 +45,73 @@ export function formatStepType(type: StepType) {
 
 export type CaseStatus = 'draft' | 'ready' | 'active';
 
+export type CaseMode = 'visual' | 'script';
+
+export interface CaseImportSource {
+  externalId: string;
+  module?: string;
+  entry: string;
+  precondition?: string;
+  stepsText: string;
+  testData?: string;
+  expected: string;
+  note?: string;
+  batchId?: string;
+}
+
+export interface CaseScriptPayload {
+  script: string;
+  updatedAt: string;
+}
+
+export type AiReasoningEffort = 'off' | 'low' | 'medium' | 'high';
+
+export interface AiModelConfig {
+  id: string;
+  name: string;
+  provider: string;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  reasoningEffort: AiReasoningEffort;
+  contextWindow?: number;
+}
+
+export interface AiConfig {
+  defaultModelId: string;
+  maxSteps: number;
+  caseTimeoutMs: number;
+  models: AiModelConfig[];
+}
+
+export interface AiModelConfigView extends Omit<AiModelConfig, 'apiKey'> {
+  hasApiKey: boolean;
+  apiKeyMasked: string;
+}
+
+export interface AiConfigView extends Omit<AiConfig, 'models'> {
+  models: AiModelConfigView[];
+}
+
+export interface AiModelConfigInput {
+  id: string;
+  name?: string;
+  provider?: string;
+  baseUrl?: string;
+  apiKey?: string;
+  clearApiKey?: boolean;
+  model: string;
+  reasoningEffort?: AiReasoningEffort;
+  contextWindow?: number | null;
+}
+
+export interface AiConfigInput {
+  defaultModelId?: string;
+  maxSteps?: number;
+  caseTimeoutMs?: number;
+  models: AiModelConfigInput[];
+}
+
 export interface EnvMeta {
   name: string;
   key: string;
@@ -188,9 +255,11 @@ export interface PracticalReviewRecord {
 export interface CaseMeta {
   name: string;
   key: string;
+  mode?: CaseMode;
   status: CaseStatus;
   startPath: string;
   steps: CaseStep[];
+  source?: CaseImportSource;
   review?: CaseReview;
   practicalReview?: PracticalReviewSummary;
   createdAt: string;
@@ -290,6 +359,7 @@ export interface FullAppConfig {
   runner: RunConfig;
   browser: BrowserConfig;
   steps: StepConfig;
+  ai: AiConfig;
 }
 
 export interface PublicAppConfig {
