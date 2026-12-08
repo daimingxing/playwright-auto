@@ -1,18 +1,33 @@
 # Domain Docs
 
-工程技能采用单一领域上下文：根目录 `CONTEXT.md` 与 `docs/adr/`。
+本仓库是单一领域上下文。工程技能探索代码时按以下方式读取领域文档。
 
-## 使用规则
+## 探索前先读这些
 
-- 探索会影响业务术语、领域规则或架构决策的代码前，先读取 `CONTEXT.md`；需要判断历史架构决策时，再读取相关 `docs/adr/`。
-- Issue、设计提议、假设和测试名称使用 `CONTEXT.md` 中定义的术语；未定义的概念记录为领域建模待补充项。
-- 结论与现有 ADR 冲突时，明确指出冲突，不静默覆盖既有决策。
+- 仓库根目录的 **`GLOSSARY.md`**
+- **`docs/adr/`**：读取与当前工作相关的 ADR
+
+这些文件不存在时静默继续，不要提示缺失，也不要提前建议创建。`/domain-modeling`（经 `/grill-with-docs` 和 `/improve-codebase-architecture` 进入）会在术语或决策真正落地时再懒创建。
 
 ## 文件结构
 
 ```text
-CONTEXT.md
-docs/
-  adr/
-    0001-example-decision.md
+/
+├── GLOSSARY.md
+├── docs/adr/
+│   ├── 0001-example-decision.md
+│   └── 0002-example-decision.md
+└── ...
 ```
+
+## 使用 glossary 中的词汇
+
+Issue 标题、设计提议、假设、测试名称等输出中的领域概念，使用 `GLOSSARY.md` 中的术语，不要改用 glossary 明确避免的同义词。
+
+概念还不在 glossary 里时：要么是项目不用的说法（重新考虑），要么是真实缺口（记给 `/domain-modeling`）。
+
+## 标出与 ADR 的冲突
+
+输出与现有 ADR 冲突时，明确指出，不要静默覆盖：
+
+> _与 ADR-0007 冲突，但值得重开，因为…_

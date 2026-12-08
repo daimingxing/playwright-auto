@@ -15,7 +15,7 @@
 
 ### Issue tracker
 
-任务与规格使用 GitHub Issues 管理。见 `docs/agents/issue-tracker.md`。
+任务与规格以本地 markdown 文件形式放在 `.scratch/<feature>/`。见 `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
@@ -23,7 +23,7 @@
 
 ### Domain docs
 
-使用单一上下文布局：根目录 `CONTEXT.md` 与 `docs/adr/`。见 `docs/agents/domain.md`。
+使用单一上下文布局：根目录 `GLOSSARY.md` 与 `docs/adr/`。见 `docs/agents/domain.md`。
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
