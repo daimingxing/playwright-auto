@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
@@ -8,21 +9,33 @@ export async function ensureDir(path: string) {
   await mkdir(path, { recursive: true });
 }
 
+const writeQueues = new Map<string, Promise<void>>();
+
 /**
- * 写入格式化 JSON 文件。
+ * 写入格式化 JSON 文件（同路径串行化写入，避免 Windows 下并发 rename 触发 EPERM）。
  */
 export async function writeJson(path: string, value: unknown) {
-  await ensureDir(dirname(path));
+  const previous = writeQueues.get(path) ?? Promise.resolve();
+  const task = previous.catch(() => {}).then(async () => {
+    await ensureDir(dirname(path));
+    const tempPath = `${path}.tmp.${process.pid}.${randomBytes(4).toString('hex')}`;
 
-  // 先写临时文件，再原地替换目标文件，避免直接覆盖留下半截 JSON。
-  const tempPath = `${path}.tmp`;
+    try {
+      await writeFile(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+      await rename(tempPath, path);
+    } catch (error) {
+      await rm(tempPath, { force: true });
+      throw error;
+    }
+  });
 
+  writeQueues.set(path, task);
   try {
-    await writeFile(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-    await rename(tempPath, path);
-  } catch (error) {
-    await rm(tempPath, { force: true });
-    throw error;
+    await task;
+  } finally {
+    if (writeQueues.get(path) === task) {
+      writeQueues.delete(path);
+    }
   }
 }
 

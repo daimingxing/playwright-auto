@@ -34,6 +34,7 @@
 - Playwright codegen 录制：`server/src/routes/record.ts`、`server/src/services/record/`
 - 用例运行和报告：`web/src/pages/run-center/`、`server/src/routes/runs.ts`、`server/src/services/run/`
 - 项目登录态：`web/src/composables/project-auth.ts`、`server/src/routes/auth.ts`、`server/src/services/auth-session.ts`
+- AI 模型配置与批量导入：`web/src/components/AiConfigDialog.vue`、`web/src/pages/ai-import/`、`server/src/routes/config.ts`、`server/src/routes/ai-imports.ts`、`server/src/services/ai/`、`server/src/services/import/`
 - 本地应用配置和 CORS：`playwright-auto.config.json.example`、`server/src/lib/app-config.ts`
 - 浏览器依赖：`server/src/services/playwright/`、`scripts/install-browsers.mjs`
 - 开发启动入口：`package.json`

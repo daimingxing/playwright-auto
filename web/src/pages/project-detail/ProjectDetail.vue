@@ -317,6 +317,13 @@ onMounted(async () => {
           >新建用例</el-button
         >
         <el-button
+          type="primary"
+          plain
+          size="large"
+          @click="router.push(`/projects/${projectKey}/ai-imports`)"
+          >AI 批量导入</el-button
+        >
+        <el-button
           type="success"
           size="large"
           @click="router.push(`/projects/${projectKey}/runs`)"

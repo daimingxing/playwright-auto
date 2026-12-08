@@ -1,6 +1,6 @@
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { createRun, updateRun } from '../../lib/run-store';
-import { getProjectPath, getRunPath } from '../../lib/path';
+import { getProjectPath, getProjectsRoot, getRunPath } from '../../lib/path';
 import { hasCaseScriptFile, isScriptCase, listCases } from '../../lib/case-store';
 import { getProject } from '../../lib/project-store';
 import type { CaseMeta, RunConfig, RunInput } from '../../../../shared/types';
@@ -57,9 +57,15 @@ export async function runProject(projectKey: string, input: RunProjectInput = {}
   const reportPath = join(runPath, 'html-report');
   const reportUrl = createReportUrl(projectKey, run.id);
   const options = normalizeRunOptions(input);
+  const nodeModulesPath = join(process.cwd(), 'node_modules');
+  const nodePath = process.env.NODE_PATH
+    ? `${nodeModulesPath}${delimiter}${process.env.NODE_PATH}`
+    : nodeModulesPath;
   const env = {
     ...process.env,
     ...getVendorEnv(),
+    NODE_PATH: nodePath,
+    PLAYWRIGHT_TEST_DIR: getProjectsRoot(),
     PLAYWRIGHT_AUTO_PROJECT: projectKey,
     PLAYWRIGHT_AUTO_RUN: run.id,
     PLAYWRIGHT_AUTO_OUTPUT: runPath,

@@ -1,6 +1,6 @@
 # 04: 前端 AI 导入页面与批次诊断报告页
 
-Status: ready-for-agent
+Status: done
 Blocked by: 01, 03
 
 ## 目标

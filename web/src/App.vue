@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { Setting } from "@element-plus/icons-vue";
 import AiConfigDialog from "./components/AiConfigDialog.vue";
-
-const aiConfigOpen = ref(false);
+import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
 </script>
 
 <template>
@@ -15,7 +13,7 @@ const aiConfigOpen = ref(false);
           :icon="Setting"
           plain
           title="AI 模型配置"
-          @click="aiConfigOpen = true"
+          @click="aiConfigDialogOpen = true"
         >
           模型配置
         </el-button>
@@ -24,7 +22,7 @@ const aiConfigOpen = ref(false);
     <div class="app-main">
       <router-view />
     </div>
-    <AiConfigDialog v-model="aiConfigOpen" />
+    <AiConfigDialog v-model="aiConfigDialogOpen" @saved="notifyAiConfigSaved" />
   </main>
 </template>
 

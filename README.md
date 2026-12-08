@@ -110,6 +110,16 @@ npm run dev
 - `steps.timeouts.navigation`：生成、运行和实测步骤中打开页面动作的默认等待毫秒数，不用于平台自身打开业务 URL。
 - `steps.timeouts.action`：手动新增点击、输入、选择等操作步骤，和录制导入操作步骤的默认等待毫秒数。
 - `steps.timeouts.wait`：手动新增等待步骤的默认等待毫秒数。
+- `ai`：AI 批量导入配置段（含 `defaultModelId`、`maxSteps`、`caseTimeoutMs` 与多模型数组 `models`），可直接编辑 `playwright-auto.config.json` 或点击页面右上角「模型配置」弹窗维护，两者实时互通。
+- 项目级提示词：维护者可在 `data/projects/<projectKey>/ai-prompt.md` 放置项目专属 UI 避坑与业务约定（不向前端暴露编辑入口），AI 执行该项目导入用例时自动加载。
+
+## AI 批量导入使用流程
+
+1. 点击顶部标题栏右侧「模型配置」弹窗，配置至少一个模型与密钥并设为默认。
+2. 进入项目详情页，确保目标环境已保存登录态（若被测系统需要登录），点击「AI 批量导入」。
+3. 点击「下载 Excel 模板」按单表格式填写测试用例并上传，页面会实时预览解析结果与项目内已存在编号的去重跳过情况。
+4. 选择环境、模型与浏览器模式（默认后台无头运行，可选勾选有头模式），点击「启动 AI 批量导入」即可离开。
+5. AI 逐条在真实浏览器中探索验证，跑通后生成采用动态数据与语义断言的 `case.spec.ts` 并调用 `playwright test` 独立复跑自证：通过的自动入库为启用状态的脚本型用例，未通过的留在批次诊断报告页展示时间线、截图与失败归因，支持附带补充说明单条重试或中止队列。
 同名环境变量仍可临时覆盖或扩展配置文件：`PORT`、`DATA_ROOT`、`VITE_API_BASE`、`PLAYWRIGHT_AUTO_CORS_ORIGINS`、`PLAYWRIGHT_AUTO_HEADLESS_WORKERS`、`PLAYWRIGHT_AUTO_HEADED_WORKERS`、`PLAYWRIGHT_AUTO_MAX_WORKERS`。`PLAYWRIGHT_AUTO_CORS_ORIGINS` 使用英文逗号分隔多个来源，例如 `https://tool.example,http://localhost:5174`。
 
 ## 安全边界
