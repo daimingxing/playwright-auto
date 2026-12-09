@@ -179,6 +179,8 @@ export function createProjectAiImportsRouter(queue: AiImportQueueManager = aiImp
       await getProject(projectKey);
       const extraHint = typeof req.body?.extraHint === 'string' ? req.body.extraHint : undefined;
       const requestedModelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : '';
+      const requestedMode: RunMode | undefined =
+        req.body?.mode === 'headed' ? 'headed' : req.body?.mode === 'headless' ? 'headless' : undefined;
 
       if (requestedModelId) {
         const selectedModel = selectAiModelConfig(getAppConfig().ai, requestedModelId);
@@ -189,7 +191,8 @@ export function createProjectAiImportsRouter(queue: AiImportQueueManager = aiImp
 
       const item = await queue.retryItem(projectKey, batchId, itemId, {
         extraHint,
-        modelId: requestedModelId || undefined
+        modelId: requestedModelId || undefined,
+        mode: requestedMode
       });
       res.json({ item });
     } catch (error) {

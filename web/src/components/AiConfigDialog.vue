@@ -43,7 +43,7 @@ const globalOpen = ref<string[]>([]);
 const state = reactive({
   defaultModelId: "",
   maxSteps: 40,
-  caseTimeoutMs: 180000,
+  caseTimeoutMs: 300000,
   models: [] as ModelDraft[],
 });
 
@@ -447,7 +447,7 @@ async function submit() {
               />
             </div>
             <div class="global-item">
-              <label>单条超时毫秒（默认 180000）</label>
+              <label>单条超时毫秒（默认 300000）</label>
               <el-input-number
                 v-model="state.caseTimeoutMs"
                 :min="10000"

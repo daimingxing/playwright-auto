@@ -71,6 +71,7 @@ const SYSTEM_PROMPT_BODY = `
      - **优先直接复用浏览器工具（\`browser_click\` / \`browser_fill\` / \`browser_select\`）返回的“建议脚本定位器”**（它们已在真实 DOM 上经过唯一性校验，可避免猜错选择器或触发 strict mode violation）。
      - 若需自行补充断言定位器，优先使用语义定位器（\`getByRole\`、\`getByLabel\`、\`getByPlaceholder\`、\`getByText\`、弹窗容器内精确范围定位），避免脆弱的绝对 XPath 或随机动态 ID。
      - 跳转入口时优先使用相对路径（\`await page.goto('/...')\`），并在操作前等待关键按钮或输入框可见，避免异步控件未挂载完成。
+     - **异步加载与动态选择控件规范**：独立复跑脚本执行速度远快于探索阶段，打开弹窗、抽屉、树选择器或远程加载下拉框时，**切勿只等弹窗容器或输入框出现就立刻填值/点击**，必须先等待内部实际数据项（如列表行、树节点、下拉选项）渲染可见或加载遮罩消失后再操作；遇到带搜索、过滤或自动补全（AutoComplete）的选择框时，优先先点击聚焦并用逐字输入（\`pressSequentially(..., { delay: 50 })\`）触发联想，再等待目标选项可见后点击。
      - 探索下拉框时优先直接使用 \`browser_select\` 工具；断言弹窗关闭时优先使用 \`toBeHidden()\` 而非 \`toHaveCount(0)\`（许多前端框架关闭弹窗时仅隐藏 DOM 而不移除）。
    - 脚本必须以 \`import { test, expect } from '@playwright/test';\` 开头，且至少包含一个 \`test('...', async ({ page }) => { ... })\`。
 

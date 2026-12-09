@@ -31,7 +31,7 @@ describe('AI 配置接口', () => {
     expect(initial.body).toEqual({
       defaultModelId: '',
       maxSteps: 40,
-      caseTimeoutMs: 180000,
+      caseTimeoutMs: 300000,
       models: []
     });
 

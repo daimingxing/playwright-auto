@@ -66,4 +66,11 @@ describe('UI 框架自动识别与适配包', () => {
 
     expect(await detectPageUiAdapters(brokenPage)).toEqual([]);
   });
+
+  it('kendo-xr 适配包提供弹窗/树选择触发图标与组织树节点的补充快照选择器', () => {
+    expect(kendoXrAdapter.snapshotCandidateSelectors).toEqual(
+      expect.arrayContaining(['.k-select .rocIcon', '[data-for^="popup_"]', '.k-treeview .k-in'])
+    );
+    expect(kendoXrAdapter.promptSection).toContain('popup-trigger');
+  });
 });

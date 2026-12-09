@@ -87,13 +87,13 @@ export async function cancelAiImportBatch(projectKey: string, batchId: string) {
 }
 
 /**
- * 对失败或已中止条目发起单条重试（可附带补充说明与切换模型）。
+ * 对失败或已中止条目发起单条重试（可附带补充说明、切换模型与指定运行模式）。
  */
 export async function retryAiImportItem(
   projectKey: string,
   batchId: string,
   itemId: string,
-  input: { extraHint?: string; modelId?: string } = {}
+  input: { extraHint?: string; modelId?: string; mode?: RunMode } = {}
 ) {
   const data = await requestJson<{ item: AiImportItemDetail }>(
     `/api/projects/${encodeURIComponent(projectKey)}/ai-imports/${encodeURIComponent(batchId)}/items/${encodeURIComponent(itemId)}/retry`,

@@ -2,7 +2,8 @@ import type {
   AiCaseRunResult,
   AiImportBatchMeta,
   AiImportItemDetail,
-  AiTimelineEvent
+  AiTimelineEvent,
+  RunMode
 } from '../../../../shared/types';
 import {
   countBatchItems,
@@ -22,6 +23,7 @@ export type CaseRunnerFn = (options: RunAiCaseOptions) => Promise<AiCaseRunResul
 export interface RetryImportItemOptions {
   extraHint?: string;
   modelId?: string;
+  mode?: RunMode;
 }
 
 interface ActiveBatchControl {
@@ -136,10 +138,11 @@ export class AiImportQueueManager {
     this.batchControls.set(key, control);
 
     const modelId = options.modelId?.trim() || batch.modelId;
+    const modeOverride = options.mode;
 
     this.scheduleProjectTask(projectKey, async () => {
       try {
-        await this.executeSingleItem(projectKey, batchId, itemId, modelId, control);
+        await this.executeSingleItem(projectKey, batchId, itemId, modelId, control, modeOverride);
         await this.finalizeBatchStatus(projectKey, batchId, control.cancelled);
       } finally {
         if (this.batchControls.get(key) === control) {
@@ -205,7 +208,8 @@ export class AiImportQueueManager {
     batchId: string,
     itemId: string,
     modelId: string,
-    control: ActiveBatchControl
+    control: ActiveBatchControl,
+    modeOverride?: RunMode
   ) {
     const batch = await getAiImportBatchMeta(projectKey, batchId);
     const current = await getAiImportItemDetail(projectKey, batchId, itemId);
@@ -260,11 +264,12 @@ export class AiImportQueueManager {
     };
 
     try {
+      const effectiveMode = modeOverride ?? batch.mode;
       const result = await this.runCaseFn({
         projectKey,
         envKey: batch.envKey,
         modelId,
-        headless: batch.mode !== 'headed',
+        headless: effectiveMode !== 'headed',
         batchId,
         artifactDir,
         caseInput: current.input,

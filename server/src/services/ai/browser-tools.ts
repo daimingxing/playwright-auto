@@ -103,9 +103,13 @@ export function createBrowserTools(options: CreateBrowserToolsOptions): AgentToo
     async execute(_id, params: { filter?: string; maxNodes?: number } = {}) {
       const page = session.getPage();
       const uiNotice = await probeUiAdapters(page);
+      const extraCandidateSelectors = (options.getDetectedAdapters?.() ?? []).flatMap(
+        (adapter) => adapter.snapshotCandidateSelectors ?? []
+      );
       const snapshot = await capturePageSnapshot(page, {
         filter: params.filter,
-        maxNodes: params.maxNodes
+        maxNodes: params.maxNodes,
+        extraCandidateSelectors
       });
       return textResult(`${snapshot.text}${uiNotice}`, {
         url: snapshot.url,

@@ -25,6 +25,8 @@ export interface UiFrameworkAdapter {
   promptSection: string;
   /** 下拉选项弹层优先匹配选择器（供 browser_select 等工具按框架优先处理） */
   dropdownOptionSelectors?: string[];
+  /** 页面快照补充采集的交互元素选择器（用于捕获框架私有的非标准按钮/树节点图标） */
+  snapshotCandidateSelectors?: string[];
 }
 
 export function toDetectedUiFramework(adapter: UiFrameworkAdapter): DetectedUiFramework {

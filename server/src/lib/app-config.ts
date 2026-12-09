@@ -18,7 +18,7 @@ export const DEFAULT_AI_CONTEXT_WINDOW = 256000;
 export const DEFAULT_AI_CONFIG: AiConfig = {
   defaultModelId: '',
   maxSteps: 40,
-  caseTimeoutMs: 180000,
+  caseTimeoutMs: 300000,
   models: []
 };
 

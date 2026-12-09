@@ -54,7 +54,7 @@ describe('应用配置', () => {
       ai: {
         defaultModelId: '',
         maxSteps: 40,
-        caseTimeoutMs: 180000,
+        caseTimeoutMs: 300000,
         models: []
       }
     });
@@ -117,7 +117,7 @@ describe('应用配置', () => {
       ai: {
         defaultModelId: '',
         maxSteps: 40,
-        caseTimeoutMs: 180000,
+        caseTimeoutMs: 300000,
         models: []
       }
     });
@@ -179,7 +179,7 @@ describe('应用配置', () => {
       ai: {
         defaultModelId: '',
         maxSteps: 40,
-        caseTimeoutMs: 180000,
+        caseTimeoutMs: 300000,
         models: []
       }
     });

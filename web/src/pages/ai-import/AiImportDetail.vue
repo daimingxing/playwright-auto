@@ -50,6 +50,7 @@ const retrySubmitting = ref(false);
 const retryTarget = ref<AiImportItemSummary | null>(null);
 const retryExtraHint = ref("");
 const retryModelId = ref("");
+const retryHeaded = ref(false);
 const aiConfig = ref<AiConfigView | null>(null);
 
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -186,6 +187,7 @@ async function openRetryDialog(row: AiImportItemSummary) {
   retryTarget.value = row;
   retryExtraHint.value = "";
   retryModelId.value = batch.value?.modelId ?? "";
+  retryHeaded.value = batch.value?.mode === "headed";
   retryDialogOpen.value = true;
   if (!aiConfig.value) {
     try {
@@ -204,7 +206,8 @@ async function submitRetry() {
   try {
     await retryAiImportItem(projectKey, batchId, retryTarget.value.id, {
       extraHint: retryExtraHint.value.trim() || undefined,
-      modelId: retryModelId.value || undefined
+      modelId: retryModelId.value || undefined,
+      mode: retryHeaded.value ? "headed" : "headless"
     });
     retryDialogOpen.value = false;
     ElMessage.success("已提交单条重试，正在后台执行");
@@ -496,6 +499,11 @@ onBeforeUnmount(() => {
               :value="m.id"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-checkbox v-model="retryHeaded">
+            使用有头浏览器（显示浏览器窗口，便于现场观察排查）
+          </el-checkbox>
         </el-form-item>
       </el-form>
       <template #footer>

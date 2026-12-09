@@ -32,6 +32,8 @@ export interface CaptureSnapshotOptions {
   filter?: string;
   maxNodes?: number;
   maxChars?: number;
+  /** 由当前命中的 UI 框架适配包补充的交互元素选择器 */
+  extraCandidateSelectors?: string[];
 }
 
 const DEFAULT_MAX_NODES = 220;
@@ -320,7 +322,7 @@ export async function capturePageSnapshot(
     new Function(
       'args',
       `
-      const { attrName, maxCount, filterText } = args;
+      const { attrName, maxCount, filterText, extraSelectors } = args;
       document.querySelectorAll('[' + attrName + ']').forEach((el) => el.removeAttribute(attrName));
 
       function isVisible(el) {
@@ -402,6 +404,32 @@ export async function capturePageSnapshot(
         return '';
       }
 
+      function isPopupTriggerIcon(el) {
+        const cls = typeof el.className === 'string' ? el.className : '';
+        const action = el.getAttribute('data-action') || '';
+        if (action === 'clear' || cls.includes('k-i-close') || cls.includes('rocClose')) {
+          return false;
+        }
+        const dataFor = el.getAttribute('data-for') || '';
+        if (
+          dataFor.startsWith('popup_') ||
+          cls.includes('rocTree') ||
+          cls.includes('rocTable') ||
+          cls.includes('k-i-search') ||
+          cls.includes('i-btn-search') ||
+          (cls.includes('rocIcon') && Boolean(el.closest('.k-select')))
+        ) {
+          return true;
+        }
+        // @xr/ui 的树/弹窗图标常通过 ::before 伪元素绘制（自身 height=0），需通过外层可见的 .k-select 容器暴露为 popup-trigger
+        if (cls.includes('k-select')) {
+          return Boolean(
+            el.querySelector('[data-for^="popup_"], .rocTree, .rocTable, .k-i-search, .i-btn-search')
+          );
+        }
+        return false;
+      }
+
       function findHint(el) {
         const hints = [];
         const testId = el.getAttribute('data-testid');
@@ -411,12 +439,13 @@ export async function capturePageSnapshot(
         const cls = typeof el.className === 'string' ? el.className : '';
         if (cls.includes('k-dropdown') || cls.includes('k-combobox')) hints.push('k-dropdown');
         else if (cls.includes('k-datepicker') || el.closest('.k-datepicker')) hints.push('k-datepicker');
-        else if (cls.includes('k-i-search') || cls.includes('i-btn-search') || cls.includes('popup')) hints.push('popup-trigger');
+        else if (isPopupTriggerIcon(el) || cls.includes('popup')) hints.push('popup-trigger');
+        else if (cls.includes('k-icon') && el.closest('.k-treeview')) hints.push('tree-toggle');
         else if (cls.includes('k-window-action')) hints.push('window-action');
         return hints.join(',');
       }
 
-      const candidateSelector = [
+      const baseCandidateSelectors = [
         'button',
         'a[href]',
         'input:not([type="hidden"])',
@@ -445,7 +474,11 @@ export async function capturePageSnapshot(
         '.el-select',
         '.el-tabs__item',
         '[data-testid]'
-      ].join(',');
+      ];
+      const mergedSelectors = Array.from(
+        new Set(baseCandidateSelectors.concat(Array.isArray(extraSelectors) ? extraSelectors : []))
+      );
+      const candidateSelector = mergedSelectors.join(',');
 
       function rankNode(node) {
         if (node.closest('.k-animation-container, .k-list-container, .el-select-dropdown, [role="listbox"]')) return 0;
@@ -481,7 +514,11 @@ export async function capturePageSnapshot(
                 ? 'combobox'
                 : el.classList.contains('k-item') && el.closest('.k-list-container')
                   ? 'option'
-                  : tag);
+                  : el.classList.contains('k-in') && el.closest('.k-treeview')
+                    ? 'treeitem'
+                    : isPopupTriggerIcon(el) || (el.classList.contains('k-icon') && Boolean(el.closest('.k-treeview')))
+                      ? 'button'
+                      : tag);
 
         const label = findLabel(el);
         const placeholder = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? compactText(el.placeholder, 40) : '';
@@ -616,14 +653,19 @@ export async function capturePageSnapshot(
 
       return { elements, dialogs, notifications, tables, truncated };
       `
-    ) as (args: { attrName: string; maxCount: number; filterText: string }) => {
+    ) as (args: { attrName: string; maxCount: number; filterText: string; extraSelectors: string[] }) => {
       elements: SnapshotElementInfo[];
       dialogs: string[];
       notifications: string[];
       tables: string[];
       truncated: boolean;
     },
-    { attrName: AI_REF_ATTRIBUTE, maxCount: maxNodes, filterText: filter }
+    {
+      attrName: AI_REF_ATTRIBUTE,
+      maxCount: maxNodes,
+      filterText: filter,
+      extraSelectors: options.extraCandidateSelectors ?? []
+    }
   );
 
   const lines: string[] = [
