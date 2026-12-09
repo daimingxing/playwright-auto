@@ -315,4 +315,65 @@ describe('AI 导入 REST 接口', () => {
     );
     expect(badExtRes.status).toBe(400);
   });
+
+  it('支持单条自然语言生成用例并校验必填项与编号冲突', async () => {
+    await setupEnv();
+
+    const executedHeadlessFlags: boolean[] = [];
+    const queue = new AiImportQueueManager(
+      vi.fn(async (opts: any) => {
+        executedHeadlessFlags.push(Boolean(opts.headless));
+        return {
+          status: 'passed' as const,
+          summary: '单条生成通过',
+          caseKey: 'ai-single-001',
+          screenshots: [],
+          timeline: [],
+          stepsUsed: 3,
+          verifyAttempts: 1,
+          durationMs: 120
+        };
+      })
+    );
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/projects/:projectKey/ai-imports', createProjectAiImportsRouter(queue));
+
+    // 缺少预期结果时应返回 400
+    const invalidRes = await request(app).post('/api/projects/demo/ai-imports/single').send({
+      name: '按车间筛选',
+      entry: '/web/IMBP19',
+      stepsText: '打开车间弹窗并选择选矿车间',
+      expected: '   '
+    });
+    expect(invalidRes.status).toBe(400);
+
+    // 正常提交：不填编号时自动生成，并透传有头模式与选填字段
+    const okRes = await request(app).post('/api/projects/demo/ai-imports/single').send({
+      name: '按车间筛选排班规则',
+      entry: '/web/IMBP19',
+      stepsText: '1. 选择选矿车间\n2. 点击查询',
+      expected: '列表仅显示选矿车间数据',
+      module: '排班管理',
+      envKey: 'default',
+      modelId: 'model-a',
+      mode: 'headed'
+    });
+    expect(okRes.status).toBe(201);
+    expect(okRes.body.batch.fileName).toBe('单条生成：按车间筛选排班规则');
+    expect(okRes.body.batch.mode).toBe('headed');
+    expect(okRes.body.items).toHaveLength(1);
+    expect(okRes.body.items[0].externalId).toMatch(/^AI-\d{14}-[a-f0-9]{4}$/);
+    expect(okRes.body.items[0].module).toBe('排班管理');
+
+    await queue.waitForProjectIdle('demo');
+    expect(executedHeadlessFlags).toEqual([false]);
+
+    const itemRes = await request(app).get(
+      `/api/projects/demo/ai-imports/${okRes.body.batch.id}/items/${okRes.body.items[0].id}`
+    );
+    expect(itemRes.status).toBe(200);
+    expect(itemRes.body.status).toBe('passed');
+  });
 });

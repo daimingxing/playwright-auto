@@ -401,6 +401,21 @@ export interface AiCaseInput {
   extraHint?: string;
 }
 
+export interface SingleAiImportInput {
+  name: string;
+  entry: string;
+  stepsText: string;
+  expected: string;
+  externalId?: string;
+  module?: string;
+  precondition?: string;
+  testData?: string;
+  note?: string;
+  envKey?: string;
+  modelId?: string;
+  mode?: RunMode;
+}
+
 export interface DetectedUiFramework {
   id: string;
   label: string;

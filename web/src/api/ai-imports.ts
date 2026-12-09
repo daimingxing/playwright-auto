@@ -3,7 +3,8 @@ import type {
   AiImportBatchMeta,
   AiImportItemDetail,
   AiImportPreviewResult,
-  RunMode
+  RunMode,
+  SingleAiImportInput
 } from '../../../shared/types';
 import { downloadFile, requestJson, resolveApiUrl } from './http';
 
@@ -23,6 +24,16 @@ export function previewAiImport(projectKey: string, file: File) {
   return requestJson<AiImportPreviewResult>(`/api/projects/${encodeURIComponent(projectKey)}/ai-imports/preview`, {
     method: 'POST',
     body: form
+  });
+}
+
+/**
+ * 提交单条自然语言测试用例并立即启动 AI 探索与脚本生成。
+ */
+export function createSingleAiImport(projectKey: string, input: SingleAiImportInput) {
+  return requestJson<AiImportBatchDetail>(`/api/projects/${encodeURIComponent(projectKey)}/ai-imports/single`, {
+    method: 'POST',
+    body: JSON.stringify(input)
   });
 }
 

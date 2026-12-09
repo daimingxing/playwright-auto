@@ -1,8 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { extname } from 'node:path';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
-import type { AiImportPreviewResult, RunMode } from '../../../shared/types';
+import { z } from 'zod';
+import type { AiImportPreviewResult, ProjectMeta, RunMode } from '../../../shared/types';
 import {
   createAiImportBatch,
   getAiImportBatchDetail,
@@ -24,6 +26,21 @@ const upload = multer({
   limits: {
     fileSize: 10 * 1024 * 1024
   }
+});
+
+const singleAiImportSchema = z.object({
+  name: z.string().trim().min(1, '用例名称不能为空'),
+  entry: z.string().trim().min(1, '入口页面不能为空'),
+  stepsText: z.string().trim().min(1, '测试步骤不能为空'),
+  expected: z.string().trim().min(1, '预期结果不能为空'),
+  externalId: z.string().trim().optional(),
+  module: z.string().trim().optional(),
+  precondition: z.string().trim().optional(),
+  testData: z.string().trim().optional(),
+  note: z.string().trim().optional(),
+  envKey: z.string().trim().optional(),
+  modelId: z.string().trim().optional(),
+  mode: z.enum(['headless', 'headed']).optional()
 });
 
 /**
@@ -70,24 +87,73 @@ export function createProjectAiImportsRouter(queue: AiImportQueueManager = aiImp
     }
   });
 
+  router.post('/single', async (req, res, next) => {
+    try {
+      const projectKey = readRouteParam(req, 'projectKey');
+      const project = await getProject(projectKey);
+      const parsed = singleAiImportSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const firstIssue = parsed.error.issues[0];
+        throw badRequest(firstIssue?.message || '单条 AI 生成参数不完整');
+      }
+
+      const data = parsed.data;
+      const { envMeta, selectedModel } = resolveBatchExecutionConfig(project, data.envKey, data.modelId);
+      const mode: RunMode = data.mode === 'headed' ? 'headed' : 'headless';
+      const externalId = data.externalId || createGeneratedExternalId();
+
+      const deduped = await dedupImportRows(projectKey, [
+        {
+          rowNumber: 1,
+          externalId,
+          module: data.module || undefined,
+          name: data.name,
+          entry: data.entry,
+          precondition: data.precondition || undefined,
+          stepsText: data.stepsText,
+          testData: data.testData || undefined,
+          expected: data.expected,
+          note: data.note || undefined
+        }
+      ]);
+
+      if (deduped[0]?.willSkip) {
+        throw badRequest(
+          `项目中已存在相同编号的正式用例（${deduped[0].duplicateCaseKey}），请更换用例编号后重试`
+        );
+      }
+
+      const detail = await createAiImportBatch({
+        projectKey,
+        fileName: `单条生成：${data.name}`,
+        envKey: envMeta.key,
+        envBaseUrl: envMeta.baseUrl,
+        modelId: selectedModel.id,
+        modelName: selectedModel.name,
+        mode,
+        items: deduped
+      });
+
+      if (detail.batch.counts.pending > 0) {
+        queue.enqueueBatch(projectKey, detail.batch.id);
+      }
+
+      res.status(201).json(detail);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.post('/', upload.single('file'), async (req, res, next) => {
     try {
       const projectKey = readRouteParam(req, 'projectKey');
       const project = await getProject(projectKey);
       const file = requireUploadedFile(req);
-
-      const envKey = String(req.body?.envKey || project.defaultEnv).trim();
-      const envMeta = project.envs.find((env) => env.key === envKey);
-      if (!envMeta) {
-        throw notFound(`运行环境不存在：${envKey}`);
-      }
-
-      const requestedModelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : '';
-      const aiConfig = getAppConfig().ai;
-      const selectedModel = selectAiModelConfig(aiConfig, requestedModelId || undefined);
-      if (!selectedModel.apiKey.trim()) {
-        throw badRequest(`模型“${selectedModel.name}”未配置 API Key，请先在右上角「模型配置」中补充`);
-      }
+      const { envMeta, selectedModel } = resolveBatchExecutionConfig(
+        project,
+        typeof req.body?.envKey === 'string' ? req.body.envKey : undefined,
+        typeof req.body?.modelId === 'string' ? req.body.modelId : undefined
+      );
 
       const mode: RunMode = req.body?.mode === 'headed' ? 'headed' : 'headless';
       const preview = await parseAndDedupFile(projectKey, file);
@@ -282,6 +348,37 @@ async function parseAndDedupFile(projectKey: string, file: Express.Multer.File):
     items: deduped,
     errors: parsed.errors
   };
+}
+
+/**
+ * 校验并解析批次执行所需的目标环境与 AI 模型配置。
+ */
+function resolveBatchExecutionConfig(project: ProjectMeta, rawEnvKey?: string, rawModelId?: string) {
+  const envKey = String(rawEnvKey || project.defaultEnv).trim();
+  const envMeta = project.envs.find((env) => env.key === envKey);
+  if (!envMeta) {
+    throw notFound(`运行环境不存在：${envKey}`);
+  }
+
+  const requestedModelId = rawModelId?.trim() || '';
+  const aiConfig = getAppConfig().ai;
+  const selectedModel = selectAiModelConfig(aiConfig, requestedModelId || undefined);
+  if (!selectedModel.apiKey.trim()) {
+    throw badRequest(`模型“${selectedModel.name}”未配置 API Key，请先在右上角「模型配置」中补充`);
+  }
+
+  return { envMeta, selectedModel };
+}
+
+/**
+ * 为未填写编号的单条自然语言生成任务构造唯一用例编号。
+ */
+function createGeneratedExternalId(): string {
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:TZ.]/g, '')
+    .slice(0, 14);
+  return `AI-${stamp}-${randomBytes(2).toString('hex')}`;
 }
 
 /**

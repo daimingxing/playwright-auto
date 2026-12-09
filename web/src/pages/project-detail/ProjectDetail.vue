@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
+  ArrowDown,
   Back,
   CopyDocument,
   Delete,
   Download,
   EditPen,
   InfoFilled,
+  MagicStick,
 } from "@element-plus/icons-vue";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { CaseMeta, CaseStatus, EnvMeta } from "../../../../shared/types";
+import type {
+  AiImportBatchDetail,
+  CaseMeta,
+  CaseStatus,
+  EnvMeta,
+} from "../../../../shared/types";
+import AiGenerateCaseDialog from "../../components/AiGenerateCaseDialog.vue";
 import {
   batchUpdateCaseStatus,
   copyCase,
@@ -40,6 +48,7 @@ const route = useRoute();
 const router = useRouter();
 const projectKey = String(route.params.projectKey);
 const dialogOpen = ref(false);
+const aiGenerateDialogOpen = ref(false);
 const cases = ref<CaseMeta[]>([]);
 const trash = ref<CaseMeta[]>([]);
 const envs = ref<EnvMeta[]>([]);
@@ -298,6 +307,24 @@ async function removeTrashItem(item: CaseMeta) {
   }
 }
 
+/**
+ * 响应「新建用例」悬停下拉菜单选择。
+ */
+function handleCreateCommand(command: string | number | object) {
+  if (command === "ai") {
+    aiGenerateDialogOpen.value = true;
+    return;
+  }
+  dialogOpen.value = true;
+}
+
+/**
+ * 单条 AI 生成任务提交后直接进入实时诊断页观察执行。
+ */
+function handleAiCaseCreated(detail: AiImportBatchDetail) {
+  router.push(`/projects/${projectKey}/ai-imports/${detail.batch.id}`);
+}
+
 onMounted(async () => {
   await Promise.all([loadData(), loadProjectAuth()]);
 });
@@ -313,9 +340,22 @@ onMounted(async () => {
         <h2>{{ projectKey }} 用例管理</h2>
       </div>
       <div class="actions btn-shadow-md">
-        <el-button type="primary" size="large" @click="dialogOpen = true"
-          >新建用例</el-button
-        >
+        <el-dropdown trigger="hover" @command="handleCreateCommand">
+          <el-button type="primary" size="large">
+            新建用例
+            <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="manual" :icon="EditPen">
+                手动新建 / 录制
+              </el-dropdown-item>
+              <el-dropdown-item command="ai" :icon="MagicStick">
+                AI 自然语言生成
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-button
           type="primary"
           plain
@@ -561,6 +601,15 @@ onMounted(async () => {
         <el-button type="primary" @click="submitCase">保存</el-button>
       </template>
     </el-dialog>
+
+    <AiGenerateCaseDialog
+      v-model="aiGenerateDialogOpen"
+      :project-key="projectKey"
+      :envs="envs"
+      :default-env-key="selectedEnv"
+      :has-auth="hasAuth"
+      @created="handleAiCaseCreated"
+    />
   </section>
 </template>
 
