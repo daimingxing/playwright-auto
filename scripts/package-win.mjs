@@ -13,7 +13,8 @@ function parseArgs(argv) {
     withDemoData: false,
     port: DEFAULT_PACKAGE_PORT,
     skipBuild: false,
-    noZip: false
+    noZip: false,
+    keepDir: false
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -24,6 +25,8 @@ function parseArgs(argv) {
       options.skipBuild = true;
     } else if (arg === '--no-zip') {
       options.noZip = true;
+    } else if (arg === '--keep-dir') {
+      options.keepDir = true;
     } else if (arg === '--port' && argv[i + 1]) {
       const parsed = Number(argv[i + 1]);
       if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535) {
@@ -427,6 +430,9 @@ async function main() {
     console.log('6/6 压缩生成 ZIP 发行包...');
     const bytes = await zipDirectory(stageDir, zipPath, bundleBaseName);
     const sizeMb = (bytes / 1024 / 1024).toFixed(1);
+    if (!options.keepDir) {
+      await rm(stageDir, { recursive: true, force: true });
+    }
     console.log(`打包完成：${zipPath}（${sizeMb} MB）`);
   } else {
     const info = await stat(stageDir);
