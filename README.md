@@ -1,28 +1,70 @@
-# Playwright 自动化测试平台
+<div align="center">
 
-这是一个本地运行的浏览器自动化测试平台。测试人员可以通过 Web 页面创建项目、维护测试用例、录制操作步骤、保存登录态，并按项目运行 Playwright 测试与查看报告。
+# Playwright Auto — AI 驱动的本地 Web 自动化测试平台
 
-## 技术栈
+**AI 探索生成 · 脱离 AI 独立复跑自证 · 回归执行零 Token**
 
-- 前端：Vue 3、Vue Router、Element Plus、Vite
-- 后端：Node.js、Express、Zod
-- 自动化：Playwright
-- 测试：Vitest、Supertest、Playwright Test
-- 存储：本地文件系统
+[![Version](https://img.shields.io/badge/version-v0.1.0-blue.svg)](https://github.com/daimingxing/playwright-auto)
+[![Playwright](https://img.shields.io/badge/Playwright-1.60.0-2EAD33.svg?logo=playwright&logoColor=white)](https://playwright.dev/)
+[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D.svg?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![AI Agent](https://img.shields.io/badge/AI%20Agent-OpenAI%20Compatible-8A2BE2.svg)](#-ai-驱动用例生成)
+[![Windows Portable](https://img.shields.io/badge/Package-Windows%20Portable-0078D6.svg?logo=windows&logoColor=white)](#-打包与分发windows-绿色免安装版)
 
-## 安装
+</div>
 
-项目使用离线 Playwright 浏览器依赖。请先把依赖放到 `vendor/playwright`，再安装 npm 包：
+---
 
-```bash
-npm install
+`Playwright Auto` 是一个面向测试团队的本地 Web E2E 自动化测试平台。它结合了 **可视化用例编辑 / 浏览器录制** 与 **AI Agent 自主探索生成** 两种能力：测试人员既可以像传统工具一样录制和编排步骤，也可以直接输入自然语言或上传 Excel 测试用例，由 AI 在真实浏览器中探索验证并沉淀出标准 Playwright TypeScript 脚本。
+
+> **核心设计原则**：AI 只在“用例编写与导入阶段”发挥作用；每一条 AI 生成的脚本都必须经过**脱离 AI 的独立 `playwright test` 复跑验证**才能入库；入库后的日常回归测试**完全脱离大模型、零 Token 消耗、100% 确定性执行**。
+
+## ✨ 核心亮点
+
+- **三轨用例生产**：支持 **Excel 批量 AI 导入**、**自然语言单条 AI 生成**、以及 **可视化步骤编辑 / Playwright Codegen 录制**。
+- **服务端硬门禁，绝不造假通过**：AI 探索通过后必须自动调用独立 `playwright test` 复跑自证；复跑失败自动携带截图与报错日志最多自愈重试 3 次，仍不通过绝不入库脏脚本。
+- **清晰失败归因与单条闭环重试**：导入/生成失败自动区分 **疑似系统缺陷（`app-bug`）**、**用例或数据问题（`case-or-data`）** 与 **AI 操作受阻（`agent-blocked`）**，保留完整时间线与现场截图；支持补充提示词、切换模型、勾选**有头浏览器**单条重试。
+- **多 UI 框架运行时自适应**：探索页面时自动识别 DOM 指纹并按需挂载框架适配策略（如 Element Plus、Ant Design、Kendo UI / `@xr/ui` 等），同时支持项目级 `ai-prompt.md` 业务约定。
+- **动态数据与语义断言**：强制要求 AI 对新增/唯一性字段生成动态随机后缀，并基于业务语义做断言，避免硬编码数据导致二次回归冲突。
+- **离线浏览器与 Windows 绿色免安装包**：内置离线 Playwright 浏览器校验，支持一键打包为 Windows 便携版压缩包，目标机器无需安装 Node.js 或 Chrome，解压双击即可运行。
+
+## 🔄 核心工作流
+
+```mermaid
+flowchart LR
+  A["项目管理与多环境配置"] --> B["手工登录保存登录态 (storageState)"]
+  B --> C1["Excel 批量 AI 导入"]
+  B --> C2["自然语言单条 AI 生成"]
+  B --> C3["可视化步骤编辑 / Codegen 录制"]
+
+  C1 --> D["AI 真实浏览器探索验证"]
+  C2 --> D
+  D --> E{"脱离 AI 独立复跑<br/>playwright test"}
+  E -- "通过" --> F["自动入库正式脚本 (case.spec.ts)"]
+  E -- "失败（最多自修 3 次）" --> G["诊断报告：时间线 + 截图 + 归因<br/>支持补提示词 / 有头浏览器单条重试"]
+
+  C3 --> F
+  F --> H["运行中心并发回归（零 Token）"]
+  H --> I["HTML 报告查看与导出"]
 ```
 
-安装脚本只检查离线依赖是否存在，不会联网下载浏览器、FFmpeg 或 Windows 依赖检查工具。
+## 🛠️ 技术栈
 
-## 离线依赖
+| 层级 | 技术选型 |
+| --- | --- |
+| 前端 | Vue 3、Vue Router、Element Plus、Vite、TypeScript |
+| 后端 | Node.js (ESM)、Express、Zod、Multer、ExcelJS |
+| 自动化与执行 | Playwright (`@playwright/test@1.60.0`)、离线 Chromium |
+| AI 引擎 | `@earendil-works/pi-agent-core`、`@earendil-works/pi-ai`（兼容 OpenAI 接口的任意大模型） |
+| 质量保障 | Vitest、Supertest、Playwright Test |
+| 数据存储 | 本地文件系统（JSON + TypeScript Spec，零数据库依赖） |
 
-当前项目锁定 `@playwright/test` 为 `1.60.0`，Windows 依赖目录如下：
+## 🚀 快速开始
+
+### 1. 准备离线浏览器依赖
+
+项目使用离线 Playwright 浏览器依赖，锁定 `@playwright/test` 版本为 `1.60.0`。请先将 Windows 离线依赖放置到 `vendor/playwright`：
 
 ```text
 vendor/
@@ -46,25 +88,60 @@ https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg
 https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip
 ```
 
-## 启动
+### 2. 安装依赖与初始化配置
+
+```bash
+npm install
+```
+
+> 安装钩子仅检查离线依赖是否存在，不会联网下载浏览器、FFmpeg 或 Windows 依赖检查工具。
+
+首次运行前，复制配置模板并按需修改（`playwright-auto.config.json` 已被 `.gitignore` 忽略，避免 API Key 误提交）：
+
+```bash
+cp playwright-auto.config.json.example playwright-auto.config.json
+```
+
+### 3. 启动开发服务
 
 ```bash
 npm run dev
 ```
 
-`npm run dev` 会先启动本地服务，再等待健康检查通过后启动前端开发服务，避免前端代理在后端未就绪时出现连接失败。
+`npm run dev` 会先启动后端服务并等待健康检查通过，再启动前端开发服务：
 
-默认地址：
+- 前端页面：`http://localhost:5177`
+- 本地服务：`http://localhost:3001`
+- 健康检查：`http://localhost:3001/health`
 
-- 前端页面：http://localhost:5177
-- 本地服务：http://localhost:3001
-- 健康检查：http://localhost:3001/health
+## 🤖 AI 驱动用例生成
 
-## 本地配置
+### 方式一：自然语言单条快速生成
+1. 在顶部标题栏右侧点击 **「模型配置」**，配置至少一个兼容 OpenAI 协议的模型与 API Key 并设为默认。
+2. 进入项目详情页，确保目标环境已保存登录态（若被测系统需要登录）。
+3. 鼠标悬停在 **「新建用例」** 上，选择 **「AI 自然语言生成」**，填写用例名称、入口页面、测试步骤与预期结果（可选勾选**有头浏览器**实时观察）。
+4. 提交后自动跳转至实时诊断详情页，独立复跑通过即自动入库为正式脚本用例。
 
-项目根目录的 `playwright-auto.config.json` 用于调整本地运行参数。
+### 方式二：Excel 批量 AI 导入
+1. 在项目详情页点击 **「AI 批量导入」**，下载单表 Excel 模板并按业务语言填写测试用例。
+2. 上传 Excel 后实时预览解析结果与项目内已有编号的去重跳过情况。
+3. 选择运行环境、执行模型与浏览器模式（默认后台无头运行），启动串行队列执行。
+4. 通过的用例自动入库为启用状态的脚本型用例；失败条目保留操作时间线、现场截图与三类归因，支持附带补充说明并勾选有头浏览器单条重试或随时中止队列。
 
-> **提示**：为防止敏感信息（如 API Key）被意外提交到代码库，项目使用配置模板机制。首次运行前，请复制 `playwright-auto.config.json.example` 并重命名为 `playwright-auto.config.json`，然后在其中填入你自己的配置（它已被 `.gitignore` 忽略，你的修改不会被 Git 追踪）。
+> **项目级业务指引**：维护者可在 `data/projects/<projectKey>/ai-prompt.md` 放置项目专属的 UI 避坑说明与业务约定（不向前端暴露编辑入口），AI 执行该项目任务时会自动加载。
+
+## 📋 完整功能清单
+
+- **项目管理**：创建与维护多项目及多套环境地址（开发 / 测试 / 预发等）。
+- **用例管理**：支持可视化步骤型用例与 AI 生成脚本型用例，提供草稿（`draft`）、待启用（`ready`）、启用（`active`）三态管理、回收站恢复与单条导出。
+- **基础检查与定位器构建器**：自动检查步骤完整性、等待时间范围与定位质量（规则见 [docs/case-review-rules.md](docs/case-review-rules.md)）；内置全量 Role / 文本 / 标签 / 占位符 / 过滤组合定位器构建器（能力清单见 [docs/locator-builder-development.md](docs/locator-builder-development.md)）。
+- **步骤编辑与录制导入**：支持跳转、点击、右键、双击、悬停、输入、选择、等待与断言步骤，支持批量编排；支持通过 Playwright Codegen 录制操作并精准插入到当前步骤后方。
+- **登录态管理**：按项目与环境独立维护 `storageState`，AI 导入、实测检查与批量回归自动复用。
+- **运行中心**：按项目筛选启用用例并发执行，支持无头与可视调试模式、实时状态查看及 HTML 测试报告查看与导出。
+
+## ⚙️ 本地配置
+
+项目根目录的 `playwright-auto.config.json` 用于控制服务端口、并发数、超时及 AI 模型配置：
 
 ```json
 {
@@ -98,138 +175,79 @@ npm run dev
 }
 ```
 
-- `server.port`：后端服务端口。
-- `server.dataRoot`：项目、用例、登录态和报告数据目录。
-- `server.corsOrigins`：允许访问本地 API 的前端来源列表。这是 `playwright-auto.config.json` 中 `server` 对象下的字段，不是单独文件。默认允许 `http://localhost:5177` 和 `http://127.0.0.1:5177`。
-- `web.origin`：前端页面来源，会自动加入本地 API 的 CORS 允许列表。
-- `web.apiBase`：前端请求 API 的基础地址。默认空字符串表示使用相对路径 `/api`，开发服务会通过 Vite proxy 转发到后端；需要前端直接跨端口访问后端时可设置为 `http://localhost:3001`。
-- `runner.headlessWorkers`：无头运行默认并发数。
-- `runner.headedWorkers`：可视调试默认并发数。
-- `runner.maxWorkers`：运行中心允许选择的最大并发数。
-- `browser.openTimeoutMs`：平台打开业务 URL 的等待上限，当前用于手动登录初始打开 URL。
-- `steps.timeouts.navigation`：生成、运行和实测步骤中打开页面动作的默认等待毫秒数，不用于平台自身打开业务 URL。
-- `steps.timeouts.action`：手动新增点击、输入、选择等操作步骤，和录制导入操作步骤的默认等待毫秒数。
-- `steps.timeouts.wait`：手动新增等待步骤的默认等待毫秒数。
-- `ai`：AI 批量导入配置段（含 `defaultModelId`、`maxSteps`、`caseTimeoutMs` 与多模型数组 `models`），可直接编辑 `playwright-auto.config.json` 或点击页面右上角「模型配置」弹窗维护，两者实时互通。
-- 项目级提示词：维护者可在 `data/projects/<projectKey>/ai-prompt.md` 放置项目专属 UI 避坑与业务约定（不向前端暴露编辑入口），AI 执行该项目导入用例时自动加载。
+- `server.port` / `server.dataRoot` / `server.corsOrigins`：后端服务端口、本地数据根目录与允许的 CORS 来源列表。
+- `web.origin` / `web.apiBase`：前端来源（自动加入 CORS 白名单）与 API 基础地址（留空默认通过 `/api` 代理）。
+- `runner.*`：无头并发数、有头调试并发数及运行中心最大并发上限。
+- `browser.openTimeoutMs`：平台打开业务 URL 的等待上限（用于手工登录初始打开页面）。
+- `steps.timeouts.*`：步骤级默认超时（导航、交互操作、等待）。
+- `ai`：AI 配置段（含 `defaultModelId`、`maxSteps`、`caseTimeoutMs` 与多模型数组 `models`），可直接编辑配置文件或通过页面右上角 **「模型配置」** 弹窗实时同步维护。
 
-## AI 批量导入使用流程
+同名环境变量可临时覆盖配置：`PORT`、`DATA_ROOT`、`VITE_API_BASE`、`PLAYWRIGHT_AUTO_CORS_ORIGINS`（英文逗号分隔）、`PLAYWRIGHT_AUTO_HEADLESS_WORKERS`、`PLAYWRIGHT_AUTO_HEADED_WORKERS`、`PLAYWRIGHT_AUTO_MAX_WORKERS`。
 
-1. 点击顶部标题栏右侧「模型配置」弹窗，配置至少一个模型与密钥并设为默认。
-2. 进入项目详情页，确保目标环境已保存登录态（若被测系统需要登录），点击「AI 批量导入」。
-3. 点击「下载 Excel 模板」按单表格式填写测试用例并上传，页面会实时预览解析结果与项目内已存在编号的去重跳过情况。
-4. 选择环境、模型与浏览器模式（默认后台无头运行，可选勾选有头模式），点击「启动 AI 批量导入」即可离开。
-5. AI 逐条在真实浏览器中探索验证，跑通后生成采用动态数据与语义断言的 `case.spec.ts` 并调用 `playwright test` 独立复跑自证：通过的自动入库为启用状态的脚本型用例，未通过的留在批次诊断报告页展示时间线、截图与失败归因，支持附带补充说明单条重试或中止队列。
-同名环境变量仍可临时覆盖或扩展配置文件：`PORT`、`DATA_ROOT`、`VITE_API_BASE`、`PLAYWRIGHT_AUTO_CORS_ORIGINS`、`PLAYWRIGHT_AUTO_HEADLESS_WORKERS`、`PLAYWRIGHT_AUTO_HEADED_WORKERS`、`PLAYWRIGHT_AUTO_MAX_WORKERS`。`PLAYWRIGHT_AUTO_CORS_ORIGINS` 使用英文逗号分隔多个来源，例如 `https://tool.example,http://localhost:5174`。
+## 📦 打包与分发（Windows 绿色免安装版）
 
-## 安全边界
-
-- 本地 API 默认只允许配置中的前端来源访问，未配置的浏览器来源会返回 `403`。
-- 项目、用例、运行报告和实测检查等路径参数会在进入文件系统路径前统一校验。
-- 新建项目时，项目标识会先去除首尾空白并转为小写；保存后的标识仍必须符合小写字母、数字和连字符规则。
-- API 错误会按语义返回状态码：参数错误为 `400`，来源不允许为 `403`，资源不存在为 `404`，标识冲突为 `409`，未预期错误为 `500`。
-- Playwright 运行和实测检查通过当前 Node 进程启动本地 Playwright CLI，不经过 shell 包装。
-
-## 功能
-
-- 项目管理：创建项目并维护多个环境地址
-- 用例管理：创建、编辑、删除、恢复和永久删除测试用例
-- 用例状态：支持草稿、待启用、启用；运行中心只展示启用且基础检查通过的用例
-- 基础检查：自动检查用例完整性、必填字段、等待时间范围和定位质量，并在步骤表展示问题原因与建议
-- 定位器构建器：在用例编辑页通过角色、文本、标签、占位符、测试 ID、标题、图片文本、CSS（高级）等方式生成 selector，支持全量 role 搜索、正则、description、可见性过滤、包含/排除文本、包含/排除简单子定位器，同时保留手写定位模式；当前能力矩阵和 Playwright 已支持但尚未放入 UI 的候选能力见 `docs/locator-builder-development.md`
-- 草稿保存：编辑页支持只保存 `case.json` 草稿，不生成测试文件；草稿保存也会执行基础检查，但不会因检查不通过而阻断；开始实测检查前会自动保存当前草稿
-- 测试文件生成：保存并生成测试文件、切换到待启用或启用时会执行基础检查，检查不通过会返回具体问题并阻断生成
-- 用例导出：导出单条用例目录，包含结构化数据和 Playwright spec
-- 步骤编辑：支持跳转、点击、右键、双击、悬停、输入、选择、等待和断言步骤；支持选中步骤后插入、单步上移下移、单步复制和批量删除、批量上移下移、批量复制、全选、取消批量
-- 录制导入：通过 Playwright codegen 录制操作，并把录制步骤插入到当前选中步骤后方；未选中步骤时追加到末尾
-- 登录态：在用例管理页或运行中心维护项目环境对应的 storageState，编辑页实测检查和运行测试会复用；不需要登录的项目可以直接运行
-- 运行管理：按项目运行测试，查看运行状态、报告地址并导出报告
-
-## 数据目录
-
-所有项目数据保存在：
-
-```text
-data/
-  projects/
-    <projectKey>/
-      project.json
-      cases/
-      trash/
-      runs/
-      auth/
-```
-
-`cases/` 是可用测试用例，`trash/` 是回收站，`runs/` 保存运行记录和报告，`auth/` 保存登录态。
-
-每条测试用例保存为独立目录：
-
-```text
-cases/
-  <caseKey>/
-    case.json
-    case.spec.ts
-```
-
-`case.json` 是步骤级可视化编辑的数据源，`case.spec.ts` 是由 `case.json` 生成的 Playwright TypeScript 测试文件。状态切换不会删除 `case.json`；草稿保存只写 `case.json`，保存并生成测试文件、切换到待启用或启用时会刷新 `case.spec.ts`。
-
-用例状态保存在 `case.json` 的 `status` 字段中：
-
-- `draft`：草稿，不进入运行中心。
-- `ready`：待启用，必须基础检查通过。
-- `active`：启用，必须基础检查通过，且会进入运行中心。
-
-基础检查结果保存在 `case.json` 的 `review` 字段中。新建空用例默认是草稿且未审查；保存草稿、保存并生成测试文件会生成基础检查结果。停止录制只会把录制步骤插入当前编辑页，不会落盘保存。基础检查包含完整性问题、定位问题、断言问题和等待时间问题。等待时间必须是 `0` 到 `600000` 毫秒之间的整数。基础检查规则位于 `shared/case-review.ts`，Playwright 表达式语法由生成或实测运行验证。当前规则清单见 `docs/case-review-rules.md`。
-
-用例编辑页的选择器列默认显示可读摘要和原始 selector，点击“编辑定位”可打开定位器构建器。构建器会写入最终 `selector` 字符串，并在 `selectorDraft` 中保存结构化表单状态，便于再次打开时回填复杂定位。保存草稿或生成测试文件后，步骤表会展示最新基础检查结果；规则见 `docs/case-review-rules.md`。
-
-登录态保存到：
-
-```text
-data/projects/<projectKey>/auth/default.storageState.json
-```
-
-## 常用命令
-
-```bash
-npm run dev
-npm run typecheck
-npm run test
-npm run build
-npm run start
-npm run package:win
-npm run package:win:demo
-npm run test:e2e
-```
-
-`npm run lint` 当前等同于 `npm run typecheck`。
-
-## 打包与分发（Windows 绿色免安装版）
-
-平台支持一键打包为 Windows 绿色免安装压缩包（内置便携版 Node.js 运行时、编译后的单端口前后端产物与离线 Chromium，无需目标机器安装 Node 或 Chrome，默认端口 `3080`）：
+平台支持一键打包为 Windows 绿色免安装压缩包，内置便携版 Node.js 运行时、编译后的单端口前后端产物与离线 Chromium（默认端口 `3080`）：
 
 - **纯净分发包**（默认，不含本地 `data/` 与 API Key）：
   ```bash
   npm run package:win
   ```
   产物：`release/playwright-auto-win-x64.zip`
-- **演示专用包**（带上当前本地 `data/` 项目数据与 `playwright-auto.config.json` 模型配置，解压即演示）：
+- **演示专用包**（附带当前本地 `data/` 项目数据与 `playwright-auto.config.json` 配置，解压即演示）：
   ```bash
   npm run package:win:demo
   ```
   产物：`release/playwright-auto-demo-win-x64.zip`
-- 如需自定义打包默认端口，可执行 `node scripts/package-win.mjs --port 3090`（可与 `--with-demo-data` 组合）。
-- 使用方式：解压后双击 `启动测试平台.bat` 自动启动后台服务并打开浏览器访问 `http://localhost:3080`；使用完毕双击 `停止测试平台.bat` 即可关闭。
+- 自定义默认端口：`node scripts/package-win.mjs --port 3090`（可与 `--with-demo-data` 组合）。
+- 使用方式：解压后双击 `启动测试平台.bat` 自动启动后台服务并打开 `http://localhost:3080`；使用完毕双击 `停止测试平台.bat` 关闭。
 
-## 目录说明
+## 📂 数据与目录结构
 
-- `web/src/pages`：前端页面目录；每个页面或页面组按目录存放 Vue 页面和页面级 TypeScript 逻辑
-- `web/src/components`：前端通用或页面拆出的组件
-- `web/src/api`：前端 API 调用
-- `server/src/routes`：后端 HTTP 路由
-- `server/src/services`：运行、录制、导出、登录态等业务逻辑；复杂任务按子目录聚合
-- `server/src/lib`：文件存储、路径、schema 等基础逻辑
-- `shared/types.ts`：前后端共享类型
-- `tests`：单元测试、接口测试和冒烟测试
-- `docs/agent-code-map.md`：AI 按需使用的代码定位地图
-- `data`：项目数据目录
+### 本地数据目录
+
+```text
+data/
+  projects/
+    <projectKey>/
+      project.json           # 项目与多环境配置
+      ai-prompt.md           # 可选：项目级 AI 业务与 UI 补充指引
+      cases/<caseKey>/
+        case.json            # 用例元数据、状态、基础检查结果与步骤定义
+        case.spec.ts         # 标准 Playwright TypeScript 测试脚本
+      trash/                 # 用例回收站
+      runs/                  # 历史运行记录与 HTML 报告
+      auth/                  # 按环境保存的 storageState 登录态
+      ai-imports/            # AI 导入/生成批次记录、截图与诊断报告
+```
+
+### 源码目录说明
+
+- `web/src/pages`：前端页面目录（按业务页面组织）
+- `web/src/components`：前端通用及业务弹窗组件
+- `web/src/api`：前端 API 请求封装
+- `server/src/routes`：后端 Express HTTP 路由
+- `server/src/services`：AI 测试引擎、UI 框架适配、运行、录制、导出与登录态服务
+- `server/src/lib`：文件存储、路径校验、配置与 Schema
+- `shared/`：前后端共享类型、基础检查规则与 URL 工具
+- `tests/`：单元测试、接口测试与冒烟测试
+- `docs/`：项目架构汇报（[docs/system-overview-report.md](docs/system-overview-report.md)）、规则清单与代码定位地图
+
+## 🔒 安全边界
+
+- 本地 API 默认仅允许配置中的前端来源访问，未配置来源返回 `403`。
+- 所有项目、用例、运行报告与附件路径参数在访问文件系统前均执行严格边界校验，防止目录穿越。
+- Playwright 运行、独立复跑验证与实测检查均由当前 Node 进程直接拉起本地 Playwright CLI，不经过 shell 包装。
+- API 错误按语义返回标准状态码：`400` 参数错误、`403` 来源拒绝、`404` 资源不存在、`409` 标识冲突、`500` 未预期错误。
+
+## ⌨️ 常用命令
+
+```bash
+npm run dev               # 启动前后端开发服务
+npm run typecheck         # TypeScript 全量类型检查（npm run lint 等同此命令）
+npm run test              # 运行 Vitest 单元与接口测试
+npm run build             # 类型检查 + 构建前端与单端口后端产物
+npm run start             # 运行编译后的单端口服务
+npm run package:win       # 构建 Windows 纯净绿色免安装包
+npm run package:win:demo  # 构建 Windows 演示绿色免安装包
+npm run test:e2e          # 运行 Playwright E2E 测试
+```
