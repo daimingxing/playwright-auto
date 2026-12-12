@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TerminalConsole from '../../themes/terminal/TerminalConsole.vue';
 import AccretionDisk from '../../themes/gravity/AccretionDisk.vue';
 import { activeTheme } from '../../themes';
 import EmptyArt from "../../components/EmptyArt.vue";
@@ -277,13 +278,14 @@ onMounted(loadProjects);
     <div v-if="activeTheme.id === 'luna'" class="luna-backdrop" aria-hidden="true"></div>
     <header v-if="activeTheme.id !== 'luna'" class="banner">
       <AccretionDisk v-if="activeTheme.id === 'gravity'" class="illustration" :src="activeTheme.banner" />
-      <img v-else class="illustration" :src="activeTheme.banner" alt="" />
+      <img v-else-if="activeTheme.id !== 'terminal'" class="illustration" :src="activeTheme.banner" alt="" />
       <div class="eyebrow">AUTOMATION WORKSPACE</div>
       <h2>测试工作台</h2>
       <div class="metrics">
         <span><b>{{ projects.length }}</b> 测试项目</span>
         <span><b>{{ envCount }}</b> 运行环境</span>
       </div>
+      <TerminalConsole v-if="activeTheme.id === 'terminal'" :projects="projects.length" :environments="envCount" />
     </header>
     <div class="projects-heading">
       <h3>全部项目</h3>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220">
+<defs><linearGradient id="crt" x2="0" y2="1"><stop stop-color="#10251a"/><stop offset="1" stop-color="#050c07"/></linearGradient><pattern id="scan" width="3" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h3" stroke="#82e49a" opacity=".08"/></pattern></defs>
+<rect width="860" height="220" fill="url(#crt)"/><rect width="860" height="220" fill="url(#scan)"/>
+<rect x="440" y="20" width="390" height="180" rx="3" fill="#061009" stroke="#47734f"/>
+<text x="458" y="45" fill="#a7eab5" font-family="monospace" font-size="14">WORKSPACE CONSOLE</text><text x="760" y="45" fill="#8ded9d" font-family="monospace" font-size="12">● DEMO</text>
+<g fill="#8bd79b" font-family="monospace" font-size="14"><text x="458" y="75">01  &gt; workspace --summary</text><text x="458" y="99">02    projects ...... 02</text><text x="458" y="123">03    environments .. 02</text><text x="458" y="147">04  &gt; inspect case.schema</text><text x="458" y="171">05    status ....... READY</text></g><rect x="458" y="181" width="9" height="15" fill="#9cf1aa"/>
+<text x="64" y="76" fill="#85db99" font-family="monospace" font-size="16">C:\&gt; PLAYWRIGHT AUTOMATION</text><text x="64" y="135" fill="#b6f5c4" font-family="monospace" font-weight="bold" font-size="38">WORKSPACE</text><text x="64" y="173" fill="#80b98a" font-family="monospace" font-size="17">SYSTEM READY  |  BUILD 01</text>
+</svg>

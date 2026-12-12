@@ -73,10 +73,10 @@ export const themes = [
   {
     id: 'terminal',
     plainEntry: true,
-    name: '绿屏',
+    name: '复古',
     dark: true,
     logo: new URL('./terminal/mark.svg', import.meta.url).href,
-    banner: new URL('./terminal/workspace.svg', import.meta.url).href,
+    banner: new URL('./terminal/preview.svg', import.meta.url).href,
     stamp: TerminalStamp
   }
 ] as const;

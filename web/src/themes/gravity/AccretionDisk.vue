@@ -4,7 +4,7 @@ defineProps<{ src: string }>();
 
 <template>
   <!-- 和底图共用坐标系，裁切时光纹跟随盘面。 -->
-  <svg viewBox="0 0 4320 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg viewBox="780 160 2550 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <image :href="src" width="4320" height="820" />
     <g class="streams" transform="translate(2160 410) skewY(-6.73)" fill="none" stroke-linecap="round">
       <g class="halo">
