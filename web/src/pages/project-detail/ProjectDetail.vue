@@ -651,7 +651,7 @@ onMounted(async () => {
 
 .auth-strip {
   align-items: center;
-  background: #ffffff;
+  background: var(--el-bg-color);
   display: flex;
   flex: 0 0 auto;
   gap: 16px;
@@ -736,7 +736,7 @@ onMounted(async () => {
 }
 
 .list-block {
-  background: white;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
   box-shadow: var(--panel-shadow);
@@ -837,7 +837,7 @@ onMounted(async () => {
 
 .minor-collapse {
   --el-collapse-border-color: var(--el-border-color-light);
-  background: #ffffff;
+  background: var(--el-bg-color);
   flex: 0 0 auto;
   overflow: hidden;
 }

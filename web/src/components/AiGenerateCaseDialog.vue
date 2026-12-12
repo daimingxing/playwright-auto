@@ -337,7 +337,7 @@ async function submit() {
   font-size: 13px;
   color: var(--el-text-color-regular);
   padding: 0 12px;
-  background: #f8fafc;
+  background: var(--el-fill-color-light);
 }
 
 .extra-collapse :deep(.el-collapse-item__content) {

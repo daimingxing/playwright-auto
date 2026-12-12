@@ -667,7 +667,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 
 .builder-section {
   padding: 12px 0 4px;
-  border-top: 1px solid #e5edf5;
+  border-top: 1px solid var(--el-border-color);
 }
 
 .builder-section:first-of-type {
@@ -689,7 +689,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 
 .builder-collapse {
   margin-top: 10px;
-  border-top: 1px solid #e5edf5;
+  border-top: 1px solid var(--el-border-color);
 }
 
 .builder-collapse :deep(.el-collapse-item__header) {
@@ -709,7 +709,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 }
 
 .collapse-tip {
-  color: #8796aa;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   font-weight: 400;
 }
@@ -737,7 +737,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
   grid-template-columns: 66px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
@@ -748,9 +748,9 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 
 .simple-box {
   padding: 10px 12px;
-  border: 1px solid #d8e2ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 8px;
-  background: #f8fbfe;
+  background: var(--el-fill-color-light);
 }
 
 .simple-head,
@@ -778,14 +778,14 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
   align-items: start;
   margin-bottom: 10px;
   padding: 10px 12px;
-  border: 1px solid #d8e2ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 8px;
-  background: #f8fbfe;
+  background: var(--el-fill-color-light);
   text-align: left;
 }
 
 .preview-bar span {
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
   font-weight: 700;
 }

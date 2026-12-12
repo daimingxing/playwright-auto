@@ -517,18 +517,18 @@ onMounted(() => {
 
 .stat-sep {
   margin: 0 4px;
-  color: #9ca3af;
+  color: var(--el-text-color-secondary);
 }
 
 .text-success {
-  color: #16a34a;
+  color: var(--el-color-success);
 }
 
 .text-danger {
-  color: #dc2626;
+  color: var(--el-color-danger);
 }
 
 .text-warning {
-  color: #d97706;
+  color: var(--el-color-warning);
 }
 </style>

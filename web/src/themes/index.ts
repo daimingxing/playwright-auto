@@ -1,23 +1,61 @@
 import { shallowRef } from 'vue';
 import PrecisionStamp from './precision/Stamp.vue';
 import InkStamp from './ink/Stamp.vue';
+import ObsidianStamp from './obsidian/Stamp.vue';
+import OrbitStamp from './orbit/Stamp.vue';
+import StrataStamp from './strata/Stamp.vue';
+import './dark.css';
 import './precision/theme.css';
 import './ink/theme.css';
+import './obsidian/theme.css';
+import './orbit/theme.css';
+import './strata/theme.css';
 
 export const themes = [
   {
     id: 'precision',
+    plainEntry: true,
     name: '智造',
+    dark: false,
     logo: new URL('./precision/mark.svg', import.meta.url).href,
     banner: new URL('./precision/workspace.svg', import.meta.url).href,
     stamp: PrecisionStamp
   },
   {
     id: 'ink',
+    plainEntry: false,
     name: '山墨',
+    dark: false,
     logo: new URL('./ink/mark.svg', import.meta.url).href,
     banner: new URL('./ink/workspace.svg', import.meta.url).href,
     stamp: InkStamp
+  },
+  {
+    id: 'obsidian',
+    plainEntry: false,
+    name: '曜石',
+    dark: true,
+    logo: new URL('./obsidian/mark.svg', import.meta.url).href,
+    banner: new URL('./obsidian/workspace.webp', import.meta.url).href,
+    stamp: ObsidianStamp
+  },
+  {
+    id: 'orbit',
+    plainEntry: true,
+    name: '星轨',
+    dark: true,
+    logo: new URL('./orbit/mark.svg', import.meta.url).href,
+    banner: new URL('./orbit/workspace.webp', import.meta.url).href,
+    stamp: OrbitStamp
+  },
+  {
+    id: 'strata',
+    plainEntry: false,
+    name: '岩构',
+    dark: false,
+    logo: new URL('./strata/mark.svg', import.meta.url).href,
+    banner: new URL('./strata/workspace.svg', import.meta.url).href,
+    stamp: StrataStamp
   }
 ] as const;
 
@@ -30,6 +68,7 @@ function applyTheme(id: string | null) {
   activeTheme.value = theme;
   // 弹窗和下拉菜单可能挂在 body 下，主题需要覆盖整个文档。
   document.documentElement.dataset.theme = theme.id;
+  document.documentElement.classList.toggle('dark', theme.dark);
   const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (favicon) favicon.href = theme.logo;
 }

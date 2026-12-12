@@ -609,7 +609,7 @@ onBeforeUnmount(() => {
   padding: 6px 8px;
   font-size: 12px;
   color: var(--el-text-color-regular);
-  background: #f9fafb;
+  background: var(--el-fill-color-light);
 }
 
 .evt-title {
@@ -646,15 +646,15 @@ onBeforeUnmount(() => {
 }
 
 .text-success {
-  color: #16a34a;
+  color: var(--el-color-success);
 }
 
 .text-danger {
-  color: #dc2626;
+  color: var(--el-color-danger);
 }
 
 .text-warning {
-  color: #d97706;
+  color: var(--el-color-warning);
 }
 
 .text-primary {

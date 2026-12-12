@@ -261,7 +261,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #ffffff;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
   box-shadow: var(--panel-shadow);
@@ -320,7 +320,7 @@ onMounted(() => {
 
 .dirty-dot {
   font-size: 12px;
-  color: #d97706;
+  color: var(--el-color-warning);
   font-weight: 600;
 }
 
@@ -337,7 +337,7 @@ onMounted(() => {
   resize: none;
   box-sizing: border-box;
   padding: 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--el-border-color);
   border-radius: 8px;
   background: var(--code-bg);
   color: var(--code-text);

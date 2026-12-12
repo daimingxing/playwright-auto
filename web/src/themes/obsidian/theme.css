@@ -1,0 +1,99 @@
+[data-theme="obsidian"], html[data-theme="obsidian"] {
+  --ink: #f6ebd6;
+  --accent: #eaba6d;
+  --el-bg-color-page: #101012;
+  --el-color-primary: #e8bc79;
+  --el-color-primary-dark-2: #d6a564;
+  --el-color-primary-light-3: #f4cb8a;
+  --el-color-primary-light-5: #b99764;
+  --el-color-primary-light-7: #796548;
+  --el-color-primary-light-8: #4e412e;
+  --el-color-primary-light-9: #382e21;
+  --el-text-color-primary: #f4efe6;
+  --el-text-color-regular: #dbd7cf;
+  --el-text-color-secondary: #b2aca1;
+  --el-border-color: #534b3e;
+  --el-border-color-light: #393731;
+  --el-border-color-lighter: #302f2d;
+  --el-fill-color-light: #292825;
+  --header-title: #f6ebd6;
+  --header-subtitle: #c0b6a5;
+  --header-divider: #514a41;
+  --stripe: #1e1e20;
+  --row-hover: #332f28;
+  --step-selected: #4a3b26;
+  --step-flash: #624829;
+  --code-bg: #111113;
+  --code-text: #e9d9c3;
+  --accent-text: #f0c589;
+  --art-tint: #634729;
+  --banner-border: #534636;
+  --overlay: #050507bf;
+  --el-bg-color: #1b1b1d;
+  --surface-raised: #262526;
+  --el-border-radius-base: 3px;
+  --panel-radius: 5px;
+  --dialog-radius: 8px;
+  --tag-radius: 3px;
+  --header-height: 66px;
+  --panel-shadow: 0 4px 16px #0002;
+  --banner-bg: linear-gradient(108deg,#201e1b,#111113 60%);
+  --header-bg: #141416;
+  --header-border: 1px solid #4b4031;
+}
+
+html[data-theme="obsidian"] {
+  .app-header h1, .banner h2, .projects-heading h3, .project-head h3,
+  .toolbar h2, .el-dialog__title, .el-card__header, .list-block h3 {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    letter-spacing: .06em;
+  }
+  .app-header h1 { color: var(--accent); }
+  .app-shell { background: radial-gradient(ellipse at top right, #251f18, transparent 65%), var(--el-bg-color-page); }
+  .project-workspace .banner .illustration { width: min(70%, 870px); object-fit: contain; object-position: center; }
+  .project-workspace .banner { border-radius: 3px; outline: 1px solid #93744b4a; outline-offset: -7px; }
+  .banner h2 { font-size: clamp(32px, 3vw, 46px); letter-spacing: .16em; }
+  .eyebrow { letter-spacing: .24em; }
+  .eyebrow::before, .toolbar h2:not(.project-heading)::before, .el-card__header span:first-child::before {
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+  .metrics b { font: 26px Georgia, serif; }
+  .projects-heading h3::after { background: linear-gradient(90deg,#655438,transparent); }
+  .project-card {
+    background: linear-gradient(135deg,#252321,#19191b 68%);
+    border-radius: 4px;
+    border-top: 1px solid #796440;
+  }
+  .project-card .project-head { position: relative; gap: 15px; }
+  .project-head .stamp { width: 66px; filter: drop-shadow(0 6px 6px #0009); }
+  .project-head h3 { font-size: 20px; }
+  .project-head .env-count { color: var(--accent); background: transparent; border: 1px solid #685435; }
+  .project-card .env-info { border: none; background: #131314a6; padding: 14px; border-left: 2px solid #897049; }
+  .project-card .card-actions .el-button--primary {
+    background: none;
+    border-color: transparent;
+    padding-inline: 0;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .project-card .card-actions .el-button--primary:hover { color: #fff1cb; }
+  .auth-strip, .list-block, .minor-collapse, .editor-panel, .source-panel { border-radius: 3px; }
+  .list-block, .report-card, .source-panel { border-top: 1px solid #806640; }
+  .el-table { border-radius: 2px; }
+  .el-table .el-table__header th.el-table__cell { color: #dec297; letter-spacing: .07em; }
+  .el-card__header, .el-dialog__header { background: linear-gradient(100deg,#2d2821,transparent); }
+  .el-dialog__header { padding: 12px 40px 12px 12px; }
+  .el-dialog__headerbtn { top: 24px; right: 22px; }
+  .el-dialog__title, .el-drawer__title { border-left: 0; padding-left: 0; color: var(--accent); }
+  .el-button--primary:not(.is-plain,.is-text,.is-disabled) { background-image: linear-gradient(115deg,#f9dca9,#dfb36e); }
+  .el-button--primary:not(.is-plain,.is-text,.is-disabled):hover { background-image: none; }
+  .step-type .el-icon, .el-table .step-index { color: var(--accent); }
+  .el-table .step-index { border-radius: 2px; background: #211e19; border-color: #775f3d; }
+  .el-table .is-selected-step .step-index { background: var(--accent); color: #151310; }
+  .report-id, .editor-title { color: var(--accent); letter-spacing: .04em; }
+  .pick-file { border-style: solid; border-left: 3px double var(--accent); }
+}

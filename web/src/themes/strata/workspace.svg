@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#1c2026"/>
+    </pattern>
+    <pattern id="lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 0V7" stroke="#f7f5ec" stroke-width="2"/>
+    </pattern>
+    <path id="fold" d="M16 290C221 260 183 157 340 157S505 295 675 109L846-77"/>
+    <g id="cross" stroke="#191b21"><path d="M-7 0H7M0-7V7"/></g>
+  </defs>
+  <path fill="#c9ccc5" d="M208 260 496 0h184L501 260Z"/>
+  <circle cx="379" cy="124" r="114" fill="#1947d7"/>
+  <circle cx="663" cy="101" r="145" fill="url(#dots)"/>
+  <path fill="#191b21" d="M62 260 225 116 341 145 440 71 613 194 845 0h55v260Z"/>
+  <path fill="url(#lines)" d="m36 260 213-132 157 108 85-60 136 84Z"/>
+  <path fill="#1947d7" d="M297 260 437 125 562 207 784 0h82L707 260Z"/>
+  <g fill="none" stroke="#f5f3eb" stroke-width="4">
+    <use href="#fold"/><use href="#fold" y="10"/><use href="#fold" y="20"/>
+    <use href="#fold" y="30"/><use href="#fold" y="40"/><use href="#fold" y="50"/>
+    <use href="#fold" y="60"/><use href="#fold" y="70"/><use href="#fold" y="80"/>
+  </g>
+  <path fill="#f14c30" d="M513 260 721 49 641 204 577 260Z"/>
+  <path fill="#191b21" d="M626 260 900 0v260Z"/>
+  <path fill="url(#lines)" d="M719 260 900 97v163Z"/>
+  <path d="M140 260 433 0M192 46h371M126 91h229M510 260 729 0" stroke="#191b21" fill="none"/>
+  <circle cx="224" cy="92" r="41" fill="#f14c30"/>
+  <path d="M84 222 273 50" stroke="#191b21" stroke-width="3"/>
+  <use href="#cross" x="153" y="46"/><use href="#cross" x="555" y="46"/>
+  <path d="M762 233h99m-9-10v20" stroke="#fff" stroke-width="2"/>
+</svg>

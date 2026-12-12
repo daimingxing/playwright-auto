@@ -876,14 +876,14 @@ onMounted(loadCase);
 }
 
 .minor-collapse {
-  --el-collapse-border-color: #c7d9ee;
+  --el-collapse-border-color: var(--el-border-color);
   background: var(--el-fill-color-light);
   flex: 0 0 auto;
   overflow: hidden;
 }
 
 .minor-collapse :deep(.el-collapse-item__header) {
-  background: #fff;
+  background: var(--el-bg-color);
   border-bottom: 0;
   cursor: pointer;
   height: 46px;
@@ -971,9 +971,9 @@ onMounted(loadCase);
 }
 
 .practical-panel {
-  border: 1px solid #d8e2ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 8px;
-  background: #fff;
+  background: var(--el-bg-color);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -998,7 +998,7 @@ onMounted(loadCase);
 
 .practical-field {
   align-items: flex-start;
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   display: flex;
   flex-direction: column;
   font-size: 13px;
@@ -1013,7 +1013,7 @@ onMounted(loadCase);
 
 .practical-result {
   align-items: center;
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   display: flex;
   font-size: 13px;
   gap: 10px;
@@ -1038,7 +1038,7 @@ onMounted(loadCase);
 }
 
 .failure-summary {
-  color: #d94747;
+  color: var(--el-color-danger);
   margin: 12px 0 0;
 }
 
@@ -1059,7 +1059,7 @@ onMounted(loadCase);
   padding: 6px 11px;
   box-sizing: border-box;
   overflow-wrap: anywhere;
-  border: 1px solid #d8e2ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 6px;
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
@@ -1077,7 +1077,7 @@ onMounted(loadCase);
 }
 
 .insert-hint {
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
@@ -1095,13 +1095,13 @@ onMounted(loadCase);
 }
 
 .step-menu-code {
-  color: #8796aa;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
 }
 
 .step-menu-title {
   margin-top: 4px;
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   font-weight: 600;
   cursor: default;
 }
@@ -1203,7 +1203,7 @@ onMounted(loadCase);
 }
 
 .locator-summary span {
-  color: #8796aa;
+  color: var(--el-text-color-secondary);
   font-family: Consolas, "Courier New", monospace;
   font-size: 12px;
 }
@@ -1231,7 +1231,7 @@ onMounted(loadCase);
   height: 25px;
   border-radius: 20px;
   border: 1px solid var(--el-border-color);
-  background: white;
+  background: var(--el-bg-color);
   color: var(--el-text-color-regular);
   font: 600 13px Consolas, monospace;
 }
@@ -1239,7 +1239,7 @@ onMounted(loadCase);
 .table-wrap :deep(.is-selected-step .step-index) {
   border-color: var(--el-text-color-primary);
   background: var(--el-text-color-primary);
-  color: white;
+  color: var(--el-bg-color);
 }
 
 .table-wrap :deep(.is-selected-step td:first-child) {
@@ -1294,7 +1294,7 @@ onMounted(loadCase);
 
 .review-popover p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--el-text-color-secondary);
   line-height: 1.5;
 }
 
@@ -1313,12 +1313,12 @@ onMounted(loadCase);
 }
 
 .analysis-message {
-  color: #d94747;
+  color: var(--el-color-danger);
   font-weight: 600;
 }
 
 .analysis-block dt {
-  color: #5f7188;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   margin-top: 12px;
 }
@@ -1337,32 +1337,32 @@ onMounted(loadCase);
 
 <style>
 .step-more-menu .danger-action {
-  --el-dropdown-menuItem-hover-color: #c93535;
-  --el-dropdown-menuItem-hover-fill: #fff1f1;
-  color: #d94747;
+  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+  --el-dropdown-menuItem-hover-fill: var(--el-color-danger-light-9);
+  color: var(--el-color-danger);
 }
 
 .step-more-menu .danger-action .el-icon {
-  color: #d94747;
+  color: var(--el-color-danger);
 }
 
 .step-more-menu .danger-action:hover,
 .step-more-menu .danger-action:focus {
-  background: #fff1f1;
-  color: #c93535;
+  background: var(--el-color-danger-light-9);
+  color: var(--el-color-danger);
 }
 
 .step-more-menu .danger-action:hover .el-icon,
 .step-more-menu .danger-action:focus .el-icon {
-  color: #c93535;
+  color: var(--el-color-danger);
 }
 
 .danger-text-btn {
-  color: #d94747;
+  color: var(--el-color-danger);
 }
 .danger-text-btn:hover {
-  color: #c93535;
-  border-color: #fbc4c4;
-  background-color: #fef0f0;
+  color: var(--el-color-danger);
+  border-color: var(--el-color-danger-light-7);
+  background-color: var(--el-color-danger-light-9);
 }
 </style>

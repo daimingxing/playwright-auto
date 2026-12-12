@@ -1,0 +1,96 @@
+/* 深色主题共享控件的层次与对比度。弹层挂载到 body 时同样继承。 */
+html.dark {
+  --el-bg-color-overlay: var(--surface-raised);
+  --el-fill-color-blank: var(--el-bg-color);
+  --el-fill-color: var(--surface-raised);
+  --el-fill-color-dark: var(--el-border-color);
+  --el-fill-color-darker: var(--el-border-color);
+  --el-fill-color-lighter: var(--stripe);
+  --el-fill-color-extra-light: var(--stripe);
+  --el-border-color-extra-light: var(--el-border-color-lighter);
+  --el-text-color-placeholder: var(--el-text-color-secondary);
+  --el-disabled-bg-color: var(--el-fill-color-light);
+  --el-disabled-text-color: var(--el-text-color-secondary);
+  --el-color-success: #64d4a1;
+  --el-color-success-light-9: #15372f;
+  --el-color-warning: #efba6c;
+  --el-color-warning-light-9: #392d20;
+  --el-color-danger: #ff8d96;
+  --el-color-danger-light-9: #42252c;
+  --el-color-info: #afb9c8;
+  --el-color-info-light-9: var(--el-fill-color-light);
+  --el-mask-color: #030507b8;
+}
+
+html.dark .el-button:is(.el-button--primary, .el-button--success, .el-button--danger, .el-button--warning):not(.is-disabled, .is-plain, .is-link, .is-text) {
+  --el-button-text-color: #0a1220;
+  --el-button-hover-text-color: #0a1220;
+  --el-button-active-text-color: #0a1220;
+  --el-button-hover-bg-color: color-mix(in srgb, var(--el-button-bg-color), white 14%);
+  --el-button-active-bg-color: color-mix(in srgb, var(--el-button-bg-color), black 12%);
+}
+
+html.dark .el-button.is-disabled {
+  --el-button-disabled-bg-color: var(--el-fill-color-light);
+  --el-button-disabled-border-color: var(--el-border-color-light);
+  --el-button-disabled-text-color: var(--el-text-color-secondary);
+}
+
+html.dark :is(.el-checkbox, .el-radio-button) {
+  --el-checkbox-checked-icon-color: var(--el-bg-color-page);
+  --el-radio-button-checked-text-color: var(--el-bg-color-page);
+}
+
+html.dark .el-input__wrapper,
+html.dark .el-select__wrapper,
+html.dark .el-textarea__inner {
+  background-color: var(--el-bg-color-page);
+}
+
+html.dark .el-dialog,
+html.dark .el-message-box,
+html.dark .el-drawer {
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color);
+}
+
+html.dark .project-workspace .illustration {
+  right: 0;
+  width: min(70%, 980px);
+  max-width: none;
+  object-fit: cover;
+  object-position: 60% center;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
+}
+
+html.dark .project-workspace .banner {
+  padding-block: clamp(24px, 3vw, 50px);
+}
+
+html.dark .project-workspace .project-card:hover {
+  border-color: var(--accent);
+}
+
+html.dark .el-table .el-table__header th.el-table__cell {
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
+}
+
+html.dark .el-table .cell {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 920px) {
+  html.dark .project-workspace .illustration {
+    width: 60%;
+    object-position: 62% center;
+  }
+}
+
+html.dark .el-segmented {
+  --el-segmented-item-selected-color: var(--el-bg-color-page);
+}
+
+html.dark .run-card .el-radio-button.is-active .el-radio-button__inner {
+  color: var(--el-bg-color-page);
+}

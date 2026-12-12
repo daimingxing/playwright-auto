@@ -272,7 +272,7 @@ onMounted(loadProjects);
 </script>
 
 <template>
-  <section class="page">
+  <section class="page project-workspace">
     <header class="banner">
       <img class="illustration" :src="activeTheme.banner" alt="" />
       <div class="eyebrow">AUTOMATION WORKSPACE</div>
@@ -338,7 +338,7 @@ onMounted(loadProjects);
             </div>
           </div>
           <div class="card-actions">
-            <el-button type="primary" :plain="activeTheme.id === 'precision'" @click="router.push(`/projects/${project.key}`)">
+            <el-button type="primary" :plain="activeTheme.plainEntry" @click="router.push(`/projects/${project.key}`)">
               进入项目 <el-icon class="el-icon--right"><Right /></el-icon>
             </el-button>
             <el-button text :icon="Setting" @click="openEnvDialog(project)">环境配置</el-button>
@@ -662,7 +662,7 @@ onMounted(loadProjects);
   height: 32px;
 }
 
-.card-actions :deep(.el-button--primary.is-plain) {
+[data-theme="precision"] .card-actions :deep(.el-button--primary.is-plain) {
   --el-button-bg-color: #e8f8f8;
   --el-button-border-color: #c2e8ea;
 }

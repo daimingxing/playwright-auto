@@ -464,7 +464,7 @@ onMounted(async () => {
 }
 
 .case-count {
-  color: #606266;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 

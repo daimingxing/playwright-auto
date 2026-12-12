@@ -537,7 +537,7 @@ async function submit() {
   flex-direction: column;
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
-  background: #f9fafb;
+  background: var(--el-fill-color-light);
   overflow: hidden;
 }
 
@@ -547,7 +547,7 @@ async function submit() {
   justify-content: space-between;
   padding: 12px;
   border-bottom: 1px solid var(--el-border-color-light);
-  background: #ffffff;
+  background: var(--el-bg-color);
 }
 
 .empty-sidebar,
@@ -581,7 +581,7 @@ async function submit() {
   padding: 10px;
   border-radius: 6px;
   border: 1px solid transparent;
-  background: #ffffff;
+  background: var(--el-bg-color);
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
@@ -635,7 +635,7 @@ async function submit() {
 }
 
 .key-badge {
-  color: #059669;
+  color: var(--el-color-success);
 }
 
 .model-item-actions {
@@ -648,7 +648,7 @@ async function submit() {
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   padding: 16px;
-  background: #ffffff;
+  background: var(--el-bg-color);
 }
 
 .editor-header {
@@ -667,7 +667,7 @@ async function submit() {
 
 .cleared-hint {
   font-size: 12px;
-  color: #dc2626;
+  color: var(--el-color-danger);
   white-space: nowrap;
 }
 
@@ -712,8 +712,8 @@ async function submit() {
   color: var(--el-text-color-secondary);
 }
 
-.footer-tip.success { color: #047857; }
-.footer-tip.failure { color: #dc2626; }
+.footer-tip.success { color: var(--el-color-success); }
+.footer-tip.failure { color: var(--el-color-danger); }
 
 .connection-test,
 .footer-actions {

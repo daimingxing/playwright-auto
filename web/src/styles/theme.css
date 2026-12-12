@@ -157,7 +157,7 @@ body {
 }
 
 .el-button--primary.is-plain:not(.is-disabled) {
-  --el-button-bg-color: #fff;
+  --el-button-bg-color: var(--el-bg-color);
   --el-button-border-color: var(--el-color-primary-light-7);
   --el-button-hover-bg-color: var(--el-color-primary-light-8);
   --el-button-hover-border-color: var(--el-color-primary);
@@ -192,7 +192,7 @@ body {
 }
 
 .el-card__header {
-  background: linear-gradient(100deg, var(--el-fill-color-light), white 75%);
+  background: linear-gradient(100deg, var(--el-fill-color-light), var(--el-bg-color) 75%);
 }
 
 .el-dialog__title, .el-drawer__title {

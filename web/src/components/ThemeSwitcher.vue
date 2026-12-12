@@ -17,7 +17,7 @@ function close() {
     v-model:visible="visible"
     trigger="click"
     placement="bottom-end"
-    :width="360"
+    :width="536"
     :show-after="0"
     popper-class="appearance-panel"
     :show-arrow="false"
@@ -57,7 +57,7 @@ function close() {
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -67,7 +67,7 @@ function close() {
   border: 1px solid var(--el-border-color);
   border-radius: 8px;
   color: var(--el-text-color-primary);
-  background: white;
+  background: var(--el-bg-color);
   padding: 3px;
   font: inherit;
 }
@@ -110,9 +110,9 @@ function close() {
 .mini-banner {
   display: block;
   width: 100%;
-  height: 54px;
+  height: 62px;
   object-fit: cover;
-  object-position: 64% center;
+  object-position: 62% center;
 }
 
 .label {
