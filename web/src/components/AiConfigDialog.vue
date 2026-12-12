@@ -5,10 +5,11 @@ import { Delete, Plus, Star } from "@element-plus/icons-vue";
 import type {
   AiConfigInput,
   AiConfigView,
+  AiModelConfigInput,
   AiModelConfigView,
   AiReasoningEffort,
 } from "../../../shared/types";
-import { getAiConfig, saveAiConfig } from "../api/config";
+import { getAiConfig, saveAiConfig, testAiModel } from "../api/config";
 import { getErrorMessage } from "../utils/error";
 
 interface ModelDraft {
@@ -201,6 +202,53 @@ function createUniqueModelId() {
   return candidate;
 }
 
+function toModelInput(item: ModelDraft): AiModelConfigInput {
+  return {
+    id: item.id.trim(),
+    name: item.name.trim() || item.model.trim(),
+    provider: item.provider.trim() || "openai",
+    baseUrl: item.baseUrl.trim(),
+    apiKey: item.apiKey.trim(),
+    clearApiKey: item.clearApiKey,
+    model: item.model.trim(),
+    reasoningEffort: item.reasoningEffort,
+    contextWindow: item.contextWindow && item.contextWindow > 0 ? Math.trunc(item.contextWindow) : null,
+  };
+}
+
+const testing = ref(false);
+const result = ref<{ success: boolean; message: string } | null>(null);
+let pending: AbortController | undefined;
+
+watch([activeModel, visible], () => {
+  pending?.abort();
+  testing.value = false;
+  result.value = null;
+}, { deep: true });
+
+async function testConnection() {
+  if (!activeModel.value || testing.value) return;
+  const input = toModelInput(activeModel.value);
+  if (!input.model) {
+    result.value = { success: false, message: "请填写模型 ID" };
+    return;
+  }
+  pending = new AbortController();
+  const { signal } = pending;
+  testing.value = true;
+  result.value = null;
+  try {
+    const { elapsedMs } = await testAiModel(input, signal);
+    if (!signal.aborted) {
+      result.value = { success: true, message: `测试成功，模型响应正常（${elapsedMs} ms）` };
+    }
+  } catch (error) {
+    if (!signal.aborted) result.value = { success: false, message: getErrorMessage(error) };
+  } finally {
+    if (!signal.aborted) testing.value = false;
+  }
+}
+
 /**
  * 校验表单并保存 AI 配置到 playwright-auto.config.json。
  */
@@ -235,17 +283,7 @@ async function submit() {
     defaultModelId: state.defaultModelId,
     maxSteps: state.maxSteps,
     caseTimeoutMs: state.caseTimeoutMs,
-    models: state.models.map((item) => ({
-      id: item.id.trim(),
-      name: item.name.trim() || item.model.trim(),
-      provider: item.provider.trim() || "openai",
-      baseUrl: item.baseUrl.trim(),
-      apiKey: item.apiKey.trim(),
-      clearApiKey: item.clearApiKey,
-      model: item.model.trim(),
-      reasoningEffort: item.reasoningEffort,
-      contextWindow: item.contextWindow && item.contextWindow > 0 ? Math.trunc(item.contextWindow) : null,
-    })),
+    models: state.models.map(toModelInput),
   };
 
   saving.value = true;
@@ -463,7 +501,14 @@ async function submit() {
 
     <template #footer>
       <div class="dialog-footer">
-        <span class="footer-tip">配置与本地 playwright-auto.config.json 实时互通</span>
+        <div class="connection-test">
+          <el-button :loading="testing" :disabled="!loaded || !activeModel || saving" @click="testConnection">
+            {{ testing ? "测试中…" : "测试连接" }}
+          </el-button>
+          <span role="status" class="footer-tip" :class="result && (result.success ? 'success' : 'failure')">
+            {{ result?.message ?? "仅验证当前模型能否回复，不会保存配置或执行导入。" }}
+          </span>
+        </div>
         <div class="footer-actions">
           <el-button @click="visible = false">取消</el-button>
           <el-button type="primary" :loading="saving" :disabled="!loaded || loading" @click="submit">保存配置</el-button>
@@ -652,12 +697,20 @@ async function submit() {
   justify-content: space-between;
 }
 
+.footer-actions { flex-shrink: 0; }
+
 .footer-tip {
+  text-align: left;
   font-size: 12px;
   color: #6b7280;
 }
 
+.footer-tip.success { color: #047857; }
+.footer-tip.failure { color: #dc2626; }
+
+.connection-test,
 .footer-actions {
+  align-items: center;
   display: flex;
   gap: 8px;
 }

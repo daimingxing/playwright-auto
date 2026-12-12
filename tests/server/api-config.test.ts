@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -119,4 +121,55 @@ describe('AI 配置接口', () => {
     expect(badUrl.status).toBe(400);
     expect(badUrl.body.message).toContain('接口地址不合法');
   });
+});
+
+it('仅向当前草稿模型发送问候，验证响应和密钥处理且不修改配置', async () => {
+  const calls: { authorization?: string; body: Record<string, unknown> }[] = [];
+  const server = createServer(async (req, res) => {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    const body = JSON.parse(raw);
+    calls.push({ authorization: req.headers.authorization, body });
+    if (body.model === 'denied') {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { message: 'invalid api key sk-private' } }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    const content = body.model === 'empty' ? '  ' : 'OK';
+    const choices = [{ index: 0, delta: { role: 'assistant', content }, finish_reason: 'stop' }];
+    res.end(`data: ${JSON.stringify({ choices })}\n\ndata: [DONE]\n\n`);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('模拟服务未启动');
+    const baseUrl = `http://127.0.0.1:${address.port}/v1`;
+    const app = createApp();
+    const draft = { id: 'a', baseUrl, model: 'draft' };
+    const test = (changes: object) => request(app).post('/api/config/ai/test').send({ ...draft, ...changes });
+    await request(app).put('/api/config/ai').send({
+      models: [{ ...draft, model: 'saved', apiKey: 'sk-private' }]
+    }).expect(200);
+    const before = await readFile(process.env.PLAYWRIGHT_AUTO_CONFIG!, 'utf8');
+    const result = await test({}).expect(200);
+    expect(result.body).toEqual({ elapsedMs: expect.any(Number) });
+    expect(calls[0].authorization).toBe('Bearer sk-private');
+    expect(calls[0].body.model).toBe('draft');
+    expect(calls[0].body.messages).toEqual([{ role: 'user', content: '请仅回复“你好”。' }]);
+    expect(calls[0].body.tools).toBeUndefined();
+    await test({ id: 'new', apiKey: 'sk-new' }).expect(200);
+    expect(calls[1].authorization).toBe('Bearer sk-new');
+    expect((await test({ model: 'empty' }).expect(400)).body.message).toContain('有效文本');
+    const denied = await test({ model: 'denied' }).expect(400);
+    expect(denied.body.message).toContain('身份验证失败');
+    expect(denied.text).not.toContain('sk-private');
+    await test({ clearApiKey: true }).expect(400);
+    await test({ baseUrl: baseUrl + '/other' }).expect(400);
+    expect(calls).toHaveLength(4);
+    expect(await readFile(process.env.PLAYWRIGHT_AUTO_CONFIG!, 'utf8')).toBe(before);
+  } finally {
+    server.close();
+  }
 });

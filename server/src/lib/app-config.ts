@@ -129,6 +129,38 @@ export function getAiConfigView(): AiConfigView {
   return toAiConfigView(getAppConfig().ai);
 }
 
+function buildAiModel(item: z.infer<typeof saveAiModelSchema>, previousKey: string): AiModelConfig {
+  const baseUrl = normalizeBaseUrl(item.baseUrl ?? '');
+  const apiKey = resolveNextApiKey(item, previousKey);
+  const nextModel: AiModelConfig = {
+    id: item.id,
+    name: item.name || item.model,
+    provider: item.provider || DEFAULT_AI_MODEL_PROVIDER,
+    baseUrl,
+    apiKey,
+    model: item.model,
+    reasoningEffort: item.reasoningEffort ?? DEFAULT_AI_REASONING_EFFORT
+  };
+
+  if (typeof item.contextWindow === 'number') {
+    nextModel.contextWindow = item.contextWindow;
+  }
+
+  return nextModel;
+}
+
+export function resolveTestModel(input: unknown): AiModelConfig {
+  const item = saveAiModelSchema.parse(input);
+  const previous = getAppConfig().ai.models.find((model) => model.id === item.id);
+  const draft = buildAiModel(item, previous?.apiKey ?? '');
+  // 禁止将已保存的密钥转发到草稿指定的新地址。
+  if (previous && draft.apiKey && !item.apiKey?.trim() &&
+      (draft.provider !== previous.provider || draft.baseUrl !== previous.baseUrl)) {
+    throw badRequest('提供方或接口地址已更改，请重新输入 API Key 后测试');
+  }
+  return draft;
+}
+
 /**
  * 合并保存 AI 模型配置到 playwright-auto.config.json，不影响其它配置段。
  */
@@ -146,23 +178,7 @@ export function saveAiConfig(input: AiConfigInput): AiConfigView {
     }
     seenIds.add(item.id);
 
-    const baseUrl = normalizeBaseUrl(item.baseUrl ?? '');
-    const apiKey = resolveNextApiKey(item, existingKeyById.get(item.id) ?? '');
-    const nextModel: AiModelConfig = {
-      id: item.id,
-      name: item.name || item.model,
-      provider: item.provider || DEFAULT_AI_MODEL_PROVIDER,
-      baseUrl,
-      apiKey,
-      model: item.model,
-      reasoningEffort: item.reasoningEffort ?? DEFAULT_AI_REASONING_EFFORT
-    };
-
-    if (typeof item.contextWindow === 'number') {
-      nextModel.contextWindow = item.contextWindow;
-    }
-
-    return nextModel;
+    return buildAiModel(item, existingKeyById.get(item.id) ?? '');
   });
 
   const requestedDefaultId = parsed.defaultModelId ?? existingAi.defaultModelId;

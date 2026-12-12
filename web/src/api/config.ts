@@ -1,4 +1,4 @@
-import type { AiConfigInput, AiConfigView } from '../../../shared/types';
+import type { AiConfigInput, AiConfigView, AiModelConfigInput } from '../../../shared/types';
 import { requestJson } from './http';
 
 /**
@@ -15,5 +15,13 @@ export function saveAiConfig(input: AiConfigInput) {
   return requestJson<AiConfigView>('/api/config/ai', {
     method: 'PUT',
     body: JSON.stringify(input)
+  });
+}
+
+export function testAiModel(input: AiModelConfigInput, signal: AbortSignal) {
+  return requestJson<{ elapsedMs: number }>('/api/config/ai/test', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    signal
   });
 }
