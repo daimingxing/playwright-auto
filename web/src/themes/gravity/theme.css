@@ -109,3 +109,10 @@ html[data-theme="gravity"] {
     .banner .metrics span + span { margin-left: 6px; padding-left: 11px; }
   }
 }
+
+html[data-theme="gravity"] {
+  --depth-content: "";
+  --depth-art: url('./workspace.webp') right -62vh center / auto 69vh no-repeat,
+    url('./workspace.webp') left -46vh top / auto 48vh no-repeat;
+}
+

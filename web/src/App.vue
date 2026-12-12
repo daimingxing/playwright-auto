@@ -129,5 +129,19 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+
+/* 只在工作区边缘露出主题图，保留面板的原有底色。 */
+.app-main:not(:has(.project-workspace))::before {
+  content: var(--depth-content, none);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--depth-art);
+  mask-image: linear-gradient(90deg, #000, #0002 18%, transparent 44%, #0002 78%, #000);
+  opacity: .48;
 }
 </style>

@@ -295,8 +295,10 @@ onMounted(loadProjects);
     <div class="content">
       <EmptyArt v-if="!loading && projects.length === 0" kind="projects" label="暂无测试项目" />
 
-      <div v-else class="grid">
-        <el-card v-for="project in projects" :key="project.key" class="project-card" shadow="never">
+      <div v-else class="grid" :class="{ 'retro-grid': activeTheme.id === 'terminal', 'obsidian-grid': activeTheme.id === 'obsidian' }">
+        <el-card v-for="(project, index) in projects" :key="project.key" class="project-card" shadow="never">
+          <div v-if="activeTheme.id === 'terminal'" class="retro-terminal-head" aria-hidden="true">[{{ String(index + 1).padStart(2, '0') }}]</div>
+          <div v-if="activeTheme.id === 'obsidian'" class="obsidian-index">{{ String(index + 1).padStart(2, '0') }}</div>
           <div class="project-head">
             <ProjectStamp :project-key="project.key" />
             <div>

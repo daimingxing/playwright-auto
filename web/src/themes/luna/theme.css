@@ -151,3 +151,10 @@ html[data-theme="luna"] .project-workspace .project-card {
   }
   html[data-theme="luna"] .project-workspace .banner { min-height: 190px; }
 }
+
+html[data-theme="luna"] {
+  --depth-content: "";
+  --depth-art: url('./workspace.png')  right -24vw bottom / auto 110% no-repeat,
+    url('./workspace.png') left top / cover no-repeat;
+}
+
