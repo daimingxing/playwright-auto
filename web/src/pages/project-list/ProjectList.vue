@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccretionDisk from '../../themes/gravity/AccretionDisk.vue';
 import { activeTheme } from '../../themes';
 import EmptyArt from "../../components/EmptyArt.vue";
 import ProjectStamp from '../../components/ProjectStamp.vue';
@@ -273,8 +274,10 @@ onMounted(loadProjects);
 
 <template>
   <section class="page project-workspace">
-    <header class="banner">
-      <img class="illustration" :src="activeTheme.banner" alt="" />
+    <div v-if="activeTheme.id === 'luna'" class="luna-backdrop" aria-hidden="true"></div>
+    <header v-if="activeTheme.id !== 'luna'" class="banner">
+      <AccretionDisk v-if="activeTheme.id === 'gravity'" class="illustration" :src="activeTheme.banner" />
+      <img v-else class="illustration" :src="activeTheme.banner" alt="" />
       <div class="eyebrow">AUTOMATION WORKSPACE</div>
       <h2>测试工作台</h2>
       <div class="metrics">
@@ -428,12 +431,16 @@ onMounted(loadProjects);
 <style scoped>
 .page {
   height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  overflow-y: auto;
-  padding: 24px var(--gutter) 40px;
+  overflow: hidden;
+  padding: 24px var(--gutter) 0;
 }
 
 .banner {
+  flex: none;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -513,6 +520,7 @@ onMounted(loadProjects);
 }
 
 .projects-heading {
+  flex: none;
   margin-block: 26px 16px;
   justify-content: space-between;
 }
@@ -555,6 +563,15 @@ onMounted(loadProjects);
   background: var(--el-border-color);
   flex: 1;
   margin-inline: 10px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 40px 0;
+  scrollbar-gutter: stable;
 }
 
 .grid {

@@ -5,7 +5,9 @@ import ObsidianStamp from './obsidian/Stamp.vue';
 import LunaStamp from './luna/Stamp.vue';
 import GravityStamp from './gravity/Stamp.vue';
 import StrataStamp from './strata/Stamp.vue';
+import TerminalStamp from './terminal/Stamp.vue';
 import './dark.css';
+import './terminal/theme.css';
 import './precision/theme.css';
 import './ink/theme.css';
 import './obsidian/theme.css';
@@ -20,7 +22,7 @@ export const themes = [
     name: '智造',
     dark: false,
     logo: new URL('./precision/mark.svg', import.meta.url).href,
-    banner: new URL('./precision/workspace.svg', import.meta.url).href,
+    banner: new URL('./precision/workspace.webp', import.meta.url).href,
     stamp: PrecisionStamp
   },
   {
@@ -47,7 +49,7 @@ export const themes = [
     name: '月境',
     dark: true,
     logo: new URL('./luna/mark.svg', import.meta.url).href,
-    banner: new URL('./luna/workspace.webp', import.meta.url).href,
+    banner: new URL('./luna/workspace.png', import.meta.url).href,
     stamp: LunaStamp
   },
   {
@@ -67,6 +69,15 @@ export const themes = [
     logo: new URL('./strata/mark.svg', import.meta.url).href,
     banner: new URL('./strata/workspace.svg', import.meta.url).href,
     stamp: StrataStamp
+  },
+  {
+    id: 'terminal',
+    plainEntry: true,
+    name: '绿屏',
+    dark: true,
+    logo: new URL('./terminal/mark.svg', import.meta.url).href,
+    banner: new URL('./terminal/workspace.svg', import.meta.url).href,
+    stamp: TerminalStamp
   }
 ] as const;
 
@@ -107,3 +118,4 @@ export function selectTheme(id: ThemeId) {
     // 存储不可用时保留本次选择。
   }
 }
+

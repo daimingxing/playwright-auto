@@ -22,7 +22,7 @@ describe('表格展示样式约束', () => {
     }
   });
 
-  it.each(['precision', 'ink', 'obsidian', 'luna', 'gravity', 'strata'])('%s 主题的隔行、悬停和步骤选中色各不相同', (id) => {
+  it.each(['precision', 'ink', 'obsidian', 'luna', 'gravity', 'strata', 'terminal'])('%s 主题的隔行、悬停和步骤选中色各不相同', (id) => {
     const css = readFileSync(`web/src/themes/${id}/theme.css`, 'utf8');
     const colors = ['stripe', 'row-hover', 'step-selected'].map(name => {
       const color = css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];

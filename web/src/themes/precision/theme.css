@@ -48,3 +48,17 @@
   --el-button-hover-text-color: #7ef9ee;
   --el-button-hover-border-color: #60d6d0;
 }
+
+html[data-theme="precision"] .project-workspace .banner .illustration {
+  width: 65%;
+  right: 1%;
+  object-position: 72% center;
+  filter: drop-shadow(0 6px 4px #154e6a26);
+}
+html[data-theme="precision"] .project-workspace .banner::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 24%;
+  z-index: -2;
+  background: url('./schematic.svg') center / 100% 100% no-repeat;
+}

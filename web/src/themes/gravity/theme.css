@@ -51,11 +51,11 @@ html[data-theme="gravity"] {
   .project-workspace .banner {
     padding-block: clamp(27px, 3.4vw, 60px);
     border-radius: 14px;
-    background: radial-gradient(ellipse at 65% 54%,#522905,#070605 72%);
+    background: radial-gradient(ellipse at 65% 54%,#16202a,#070605 72%);
   }
   .project-workspace .banner .illustration {
     width: min(76%, 1100px);
-    object-position: 62% 50%;
+    object-position: center;
   }
   .banner h2 { letter-spacing: .09em; text-shadow: 0 0 26px #ffc47040; }
   .eyebrow { color: #ffcf86; letter-spacing: .2em; }
@@ -99,8 +99,7 @@ html[data-theme="gravity"] {
   @media (max-width: 660px) {
     .project-workspace .banner .illustration {
       display: block;
-      width: 64%;
-      object-position: 55% center;
+      width: 58%;
       mask-image: linear-gradient(90deg, transparent, #0003 25%, black 65%);
     }
     .banner .eyebrow { letter-spacing: .08em; font-size: 10px; }

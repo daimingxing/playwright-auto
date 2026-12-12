@@ -1,4 +1,5 @@
 [data-theme="luna"], html[data-theme="luna"] {
+  --banner-bg: transparent;
   --ink: #f8f8fa;
   --accent: #eeeff2;
   --el-bg-color-page: #0b0c0e;
@@ -52,7 +53,8 @@ html[data-theme="luna"] {
   }
   .project-workspace .banner .illustration {
     width: min(74%, 1050px);
-    object-position: 62% top;
+    object-position: 60% center;
+    aspect-ratio: auto;
   }
   .banner h2 { font-weight: 400; letter-spacing: .18em; }
   .eyebrow { color: #b9bbc5; letter-spacing: .23em; }
@@ -105,4 +107,47 @@ html[data-theme="luna"] {
     .banner .metrics b { font-size: 18px; }
     .banner .metrics span + span { margin-left: 6px; padding-left: 11px; }
   }
+}
+
+html[data-theme="luna"] .project-workspace {
+  position: relative;
+  isolation: isolate;
+  background: #08090c;
+}
+html[data-theme="luna"] .project-workspace .luna-backdrop {
+  position: fixed;
+  z-index: -1;
+  inset: var(--header-height) 0 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, #08090cf2 0%, #08090cba 32%, #08090c30 68%, #08090c55 100%),
+    linear-gradient(0deg, #08090c 0%, transparent 54%, #08090c38 100%),
+    url('./workspace.png');
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+}
+html[data-theme="luna"] .project-workspace .banner {
+  min-height: clamp(190px, 24vh, 270px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(90deg, #08090cd9, #08090c42 55%, transparent);
+  border-color: #c7cedb35;
+}
+html[data-theme="luna"] .project-workspace .banner .illustration { display: none; }
+html[data-theme="luna"] .project-workspace .projects-heading,
+html[data-theme="luna"] .project-workspace .content {
+  position: relative;
+}
+html[data-theme="luna"] .project-workspace .project-card {
+  background: #17191de8;
+  backdrop-filter: blur(8px);
+  border-color: #aeb6c533;
+}
+@media (max-width: 660px) {
+  html[data-theme="luna"] .project-workspace .luna-backdrop {
+    background-position: 61% 36%;
+    opacity: .76;
+  }
+  html[data-theme="luna"] .project-workspace .banner { min-height: 190px; }
 }

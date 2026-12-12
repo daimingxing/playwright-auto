@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 720">
+<defs><radialGradient id="bg"><stop stop-color="#173625"/><stop offset="1" stop-color="#06100a"/></radialGradient><linearGradient id="fade"><stop stop-color="#06100a"/><stop offset=".25" stop-color="#0a140d00"/><stop offset=".8" stop-color="#0a140d00"/><stop offset="1" stop-color="#06100a"/></linearGradient></defs>
+<path fill="url(#bg)" d="M0 0h2400v720H0z"/>
+<g fill="none" stroke="#65c888" opacity=".2">
+<path d="M0 90H2400M0 180H2400M0 270H2400M0 360H2400M0 450H2400M0 540H2400M0 630H2400M100 0V720M200 0V720M300 0V720M400 0V720M500 0V720M600 0V720M700 0V720M800 0V720M900 0V720M1000 0V720M1100 0V720M1200 0V720M1300 0V720M1400 0V720M1500 0V720M1600 0V720M1700 0V720M1800 0V720M1900 0V720M2000 0V720M2100 0V720M2200 0V720M2300 0V720"/>
+<path stroke-width="2" d="M1420 260h700v240h-700zM1450 290h640v180h-640z"/>
+<path d="M1480 330h180v-15h80m45 50h-90l-24 22h-125m230 25h160l35-40h110m-665 80h80l30-35h160m130-100h50"/>
+</g>
+<g fill="#8bdda4" font-family="Consolas,monospace" opacity=".68">
+<text x="1500" y="244" font-size="25">SYS_MONITOR  /  SECTOR 04</text>
+<text x="1510" y="326" font-size="18">BUS_VOLTAGE  24.08 V</text><text x="1510" y="356" font-size="18">SERVO_TEMP   036.4 C</text>
+<text x="1510" y="386" font-size="18">LINK_STATUS  NOMINAL</text><text x="1510" y="416" font-size="18">CYCLE_COUNT  000184</text>
+<text x="1510" y="445" font-size="18">SIGNAL_TRACE</text>
+</g><path fill="#94f0a9" opacity=".8" d="M1520 446h9v19h-9z"/>
+<path fill="url(#fade)" d="M0 0h2400v720H0z"/>
+</svg>
