@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import EmptyArt from "../../components/EmptyArt.vue";
+import ProjectHeading from "../../components/ProjectHeading.vue";
 import { Back, Delete, RefreshRight } from '@element-plus/icons-vue';
 import type { TableInstance } from 'element-plus';
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { CaseMeta, EnvMeta, RunConfig, RunMeta, RunMode } from '../../../../shared/types';
 import { listCases } from '../../api/cases';
@@ -26,6 +28,7 @@ import {
 const route = useRoute();
 const router = useRouter();
 const projectKey = String(route.params.projectKey);
+const projectName = ref("");
 const envs = ref<EnvMeta[]>([]);
 const activeEnv = ref<EnvMeta | null>(null);
 const selectedEnv = ref('default');
@@ -50,6 +53,12 @@ const {
   exportReport,
   removeReport
 } = useRunReports({ projectKey });
+// 只统计已返回的报告，运行中和已创建的记录单独计入总数。
+const reportCounts = computed(() => ({
+  passed: reports.value.filter((report) => report.status === 'passed').length,
+  failed: reports.value.filter((report) => report.status === 'failed').length
+}));
+
 const {
   loading,
   saving,
@@ -89,6 +98,7 @@ const {
 async function loadProject() {
   const [project, config, items] = await Promise.all([getProject(projectKey), getRunConfig(projectKey), listCases(projectKey)]);
 
+  projectName.value = project.name;
   envs.value = project.envs;
   activeEnv.value = getProjectEnv(project) ?? null;
   selectedEnv.value = activeEnv.value?.key ?? '';
@@ -209,9 +219,9 @@ onMounted(async () => {
     <div class="toolbar">
       <div>
         <el-button text :icon="Back" class="back-btn" @click="router.push(`/projects/${projectKey}`)">返回用例管理</el-button>
-        <h2>运行中心</h2>
+        <ProjectHeading :project-key="projectKey" :name="projectName" title="运行中心" />
       </div>
-      <div class="toolbar-actions btn-shadow-md">
+      <div class="toolbar-actions">
         <el-button
           size="large"
           type="success"
@@ -261,7 +271,7 @@ onMounted(async () => {
             :title="hasAuth ? '已保存项目登录态，运行测试会自动复用' : '当前项目还没有保存登录态'"
           />
 
-          <div class="actions btn-shadow-md">
+          <div class="actions">
             <el-button type="primary" :loading="loading" @click="openLogin">打开浏览器登录</el-button>
             <el-button :disabled="!sessionId" :loading="saving" @click="saveAuth">我已完成登录，保存登录态</el-button>
           </div>
@@ -292,7 +302,8 @@ onMounted(async () => {
             </div>
           </template>
           <div class="table-wrap">
-            <el-table ref="caseTable" :data="cases" border stripe height="100%" empty-text="暂无可运行用例" row-key="key" @selection-change="updateSelection">
+            <el-table ref="caseTable" :data="cases" border stripe height="100%" row-key="key" @selection-change="updateSelection">
+              <template #empty><EmptyArt kind="cases" label="暂无可运行用例" /></template>
               <el-table-column type="selection" width="44" reserve-selection />
               <el-table-column prop="name" label="用例名称" min-width="150" show-overflow-tooltip />
               <el-table-column prop="startPath" label="起始路径" min-width="130" show-overflow-tooltip />
@@ -317,6 +328,11 @@ onMounted(async () => {
         <template #header>
           <div class="card-header">
             <span>测试报告</span>
+            <div v-if="reports.length" class="report-counts">
+              <span>共 {{ reports.length }} 份</span>
+              <span class="passed">通过 {{ reportCounts.passed }}</span>
+              <span class="failed">失败 {{ reportCounts.failed }}</span>
+            </div>
             <el-button text class="refresh-btn" @click="refreshReports">
               <el-icon :class="{ 'is-spinning': refreshingReports }"><RefreshRight /></el-icon>
               <span>刷新</span>
@@ -324,8 +340,9 @@ onMounted(async () => {
           </div>
         </template>
         <div class="table-wrap">
-          <el-table :data="reports" border stripe height="100%" empty-text="暂无测试报告">
-            <el-table-column prop="id" label="报告编号" min-width="180" />
+          <el-table :data="reports" border stripe height="100%">
+            <template #empty><EmptyArt kind="reports" label="暂无测试报告" /></template>
+            <el-table-column prop="id" class-name="report-id" label="报告编号" min-width="180" />
             <el-table-column label="环境" min-width="170">
               <template #default="{ row }">
                 {{ getEnvLabel(row.envKey) }}
@@ -333,7 +350,7 @@ onMounted(async () => {
             </el-table-column>
             <el-table-column label="状态" width="120">
               <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
+                <el-tag class="result-tag" :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="创建时间" min-width="190">
@@ -343,7 +360,7 @@ onMounted(async () => {
             </el-table-column>
             <el-table-column label="操作" width="260">
               <template #default="{ row }">
-                <div class="report-actions btn-shadow-sm">
+                <div class="report-actions">
                   <el-button class="open-btn" size="small" type="primary" @click="openRunReport(row)">打开</el-button>
                   <el-button size="small" @click="exportReport(row)">导出</el-button>
                   <el-button
@@ -371,18 +388,9 @@ onMounted(async () => {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: 22px 28px 18px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
   overflow: hidden;
-}
-
-.toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-  align-items: flex-end;
 }
 
 .toolbar-actions {
@@ -393,22 +401,6 @@ onMounted(async () => {
   justify-content: flex-end;
 }
 
-.toolbar h2 {
-  margin: 8px 0 0;
-}
-
-.back-btn {
-  color: #315f8f;
-  font-weight: 600;
-  margin-left: -8px;
-}
-
-.back-btn:hover,
-.back-btn:focus {
-  color: #24466b;
-  background-color: #eef5fb;
-}
-
 .result {
   margin-top: 10px;
 }
@@ -417,9 +409,9 @@ onMounted(async () => {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(240px, 40vh) minmax(180px, 1fr);
+  grid-template-rows: minmax(324px, 40vh) minmax(180px, 1fr);
   gap: 10px;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .content :deep(.el-card__body) {
@@ -468,6 +460,7 @@ onMounted(async () => {
 
 .env-select {
   width: 260px;
+  max-width: 100%;
 }
 
 .case-count {
@@ -495,12 +488,11 @@ onMounted(async () => {
 
 .report-actions :deep(.el-button:not(.is-disabled):hover),
 .report-actions :deep(.el-button:not(.is-disabled):focus-visible) {
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   transform: none;
 }
 
 .report-actions :deep(.open-btn) {
-  border-color: #409eff;
+  border-color: var(--el-color-primary);
 }
 
 .report-actions :deep(.delete-report-btn) {
@@ -510,7 +502,9 @@ onMounted(async () => {
   height: 30px;
   padding: 0;
   border-radius: 7px;
-  box-shadow: 0 1px 6px rgba(220, 38, 38, 0.22);
+  background: transparent;
+  border-color: transparent;
+  color: var(--el-text-color-secondary);
 }
 
 .report-actions :deep(.delete-report-btn .el-icon) {
@@ -519,8 +513,8 @@ onMounted(async () => {
 
 .report-actions :deep(.delete-report-btn:not(.is-disabled):hover),
 .report-actions :deep(.delete-report-btn:not(.is-disabled):focus-visible) {
-  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
-  transform: none;
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
 }
 
 .run-card :deep(.el-alert__content) {
@@ -535,6 +529,31 @@ onMounted(async () => {
   align-items: center;
   display: flex;
   justify-content: space-between;
+}
+
+.report-counts {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+  margin: 0 auto 0 18px;
+}
+
+.passed { color: var(--el-color-success); }
+.failed { color: var(--el-color-danger); }
+
+.report-card :deep(td.report-id) {
+  font: 14px Consolas, monospace;
+}
+
+.result-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .refresh-btn {

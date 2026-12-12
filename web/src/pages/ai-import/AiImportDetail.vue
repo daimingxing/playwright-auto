@@ -521,22 +521,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 20px 28px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
   overflow: hidden;
-}
-
-.toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.toolbar h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
 }
 
 .page-body {
@@ -606,7 +593,7 @@ onBeforeUnmount(() => {
 }
 
 .shot-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e1e0d8;
   border-radius: 6px;
   overflow: hidden;
   display: flex;
@@ -621,7 +608,7 @@ onBeforeUnmount(() => {
 .shot-label {
   padding: 6px 8px;
   font-size: 12px;
-  color: #4b5563;
+  color: #55554e;
   background: #f9fafb;
 }
 
@@ -633,7 +620,7 @@ onBeforeUnmount(() => {
 .evt-detail {
   margin-top: 2px;
   font-size: 12px;
-  color: #6b7280;
+  color: #706f67;
   word-break: break-all;
 }
 
@@ -647,7 +634,7 @@ onBeforeUnmount(() => {
 }
 
 .muted {
-  color: #6b7280;
+  color: #706f67;
 }
 
 .ui-framework-meta,
@@ -671,6 +658,6 @@ onBeforeUnmount(() => {
 }
 
 .text-primary {
-  color: #2563eb;
+  color: #a73d09;
 }
 </style>

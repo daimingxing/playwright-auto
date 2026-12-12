@@ -1,0 +1,220 @@
+:root {
+  --gutter: clamp(16px, 2.2vw, 44px);
+  --ink: #252521;
+  --accent: #ff6926;
+  --el-bg-color-page: #f6f5ef;
+  --el-font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --el-color-primary: var(--ink);
+  --el-color-primary-dark-2: #11110f;
+  --el-color-primary-light-3: #45453f;
+  --el-color-primary-light-5: #88877e;
+  --el-color-primary-light-7: #c8c7bd;
+  --el-color-primary-light-8: #deddd4;
+  --el-color-primary-light-9: #f1f0e9;
+  --el-color-success: #0b896d;
+  --el-color-success-dark-2: #096b55;
+  --el-color-success-light-3: #169d80;
+  --el-color-success-light-5: #85c6b7;
+  --el-color-success-light-8: #c9ede2;
+  --el-color-success-light-9: #e9f9f3;
+  --el-color-warning: #ba710c;
+  --el-color-danger: #d63f53;
+  --el-text-color-primary: #21211e;
+  --el-text-color-regular: #484840;
+  --el-text-color-secondary: #686860;
+  --el-border-color: #d6d5cd;
+  --el-border-color-light: #e1e0d8;
+  --el-border-color-lighter: #ebeae3;
+  --el-fill-color-light: #f6f5f0;
+  --el-border-radius-base: 6px;
+  --panel-shadow: 0 2px 5px #36332305, 0 6px 18px #36332304;
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  scrollbar-width: thin;
+}
+
+body {
+  color: var(--el-text-color-primary);
+  margin: 0;
+}
+
+.el-button {
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.el-button + .el-button {
+  margin-left: 8px;
+}
+
+.el-button--primary:not(.is-plain, .is-text, .is-link, .is-disabled) {
+  font-weight: 600;
+  box-shadow: 0 2px 4px #302d2514;
+}
+
+/* 仅页面的首要新建入口使用大面积橙色。 */
+.el-button.accent-action:not(.is-disabled) {
+  --el-button-bg-color: var(--accent);
+  --el-button-border-color: var(--accent);
+  --el-button-text-color: #251b12;
+  --el-button-hover-bg-color: #ff854b;
+  --el-button-hover-border-color: #ff854b;
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-active-bg-color: #f36320;
+  --el-button-active-border-color: #f36320;
+  --el-button-active-text-color: var(--el-button-text-color);
+}
+
+.el-button--large {
+  border-radius: 9px;
+}
+
+.el-button--small,
+.el-tag {
+  border-radius: 6px;
+}
+
+.el-tag {
+  font-weight: 500;
+  border-color: transparent;
+}
+
+.el-dialog, .el-message-box {
+  border-radius: 16px;
+  padding: 24px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+
+.el-dialog__header, .el-drawer__header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  margin-bottom: 22px;
+}
+
+.el-dialog__title, .el-drawer__title, .el-message-box__title {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.el-dialog__headerbtn {
+  top: 12px;
+  right: 12px;
+}
+
+.el-overlay {
+  background-color: #25231966;
+}
+
+.el-card, .app-main .minor-collapse, .app-main .auth-strip {
+  border-radius: 9px;
+  border: 1px solid var(--el-border-color-light);
+  box-shadow: var(--panel-shadow);
+}
+
+.el-card__header {
+  font-size: 15px;
+  font-weight: 600;
+  border-color: var(--el-border-color-lighter);
+}
+
+.el-card__header > span:first-child::before,
+.el-card__header .card-header > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  margin-right: 9px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  background: var(--accent);
+}
+
+.page-body > .el-card {
+  flex-shrink: 0;
+}
+
+.app-main .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-main .toolbar h2 {
+  margin: 3px 0 0;
+  color: var(--el-text-color-primary);
+  font-size: 22px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-main .toolbar .el-button.is-text {
+  height: 24px;
+  padding: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.app-main .toolbar .el-button.is-text:hover {
+  background: transparent;
+  color: var(--el-color-primary);
+}
+
+.toolbar-actions, .toolbar .actions {
+  flex-wrap: wrap;
+}
+
+.toolbar-actions > .el-button, .toolbar .actions > .el-button,
+.auth-controls > .el-button {
+  margin-left: 0;
+}
+
+/* 橙色标记当前操作，深色文字在浅色背景上保持对比度。 */
+.toolbar h2:not(.project-heading)::before {
+  display: inline-block;
+  content: "";
+  background: var(--accent);
+  width: 7px;
+  height: .85em;
+  transform: skew(-14deg);
+  margin-right: 10px;
+}
+
+.el-button:focus-visible, button:focus-visible {
+  outline: 2px solid #cc510f;
+  outline-offset: 2px;
+}
+
+.el-button--primary.is-plain:not(.is-disabled) {
+  --el-button-bg-color: #fff;
+  --el-button-border-color: var(--el-color-primary-light-7);
+  --el-button-hover-bg-color: var(--el-color-primary-light-8);
+  --el-button-hover-border-color: var(--ink);
+  --el-button-hover-text-color: var(--el-color-primary-dark-2);
+}
+
+.el-button.el-button--primary.is-disabled:not(.is-text, .is-link) {
+  background-color: #f4f2eb;
+  border-color: #e3e1d9;
+  color: #87867f;
+}
+
+.el-input, .el-textarea, .el-select {
+  --el-input-focus-border-color: var(--accent);
+  --el-select-input-focus-border-color: var(--accent);
+}
+
+.app-main .toolbar > :first-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.el-table .el-table__empty-text {
+  color: var(--el-text-color-secondary);
+  line-height: 1.5;
+  width: 100%;
+}

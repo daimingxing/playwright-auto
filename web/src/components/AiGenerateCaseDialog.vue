@@ -335,7 +335,7 @@ async function submit() {
 
 .extra-collapse :deep(.el-collapse-item__header) {
   font-size: 13px;
-  color: #475569;
+  color: #52544a;
   padding: 0 12px;
   background: #f8fafc;
 }

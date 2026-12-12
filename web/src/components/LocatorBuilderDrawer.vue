@@ -677,7 +677,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 
 .builder-section > header {
   margin: 0 0 12px 2px;
-  color: #315f8f;
+  color: #9e410e;
   font-size: 13px;
   font-weight: 700;
 }
@@ -695,7 +695,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 .builder-collapse :deep(.el-collapse-item__header) {
   gap: 8px;
   min-height: 44px;
-  color: #1f2937;
+  color: #242520;
   font-weight: 700;
 }
 
@@ -767,7 +767,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
 }
 
 .simple-head strong {
-  color: #1f2937;
+  color: #242520;
   font-size: 13px;
 }
 
@@ -794,7 +794,7 @@ function setSimpleText(target: SimpleLocatorState, field: SimpleTextField, patch
   max-height: 54px;
   overflow: auto;
   overflow-wrap: anywhere;
-  color: #315f8f;
+  color: #9e410e;
   font-family: Consolas, "Courier New", monospace;
   font-size: 12px;
   line-height: 1.5;

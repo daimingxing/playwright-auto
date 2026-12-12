@@ -7,7 +7,10 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
 <template>
   <main class="app-shell">
     <header class="app-header">
-      <h1>Playwright 自动化测试平台</h1>
+      <h1>
+        <img src="./mark.svg" alt="" width="35" height="35" />
+        Playwright <span>自动化测试平台</span>
+      </h1>
       <div class="header-actions">
         <el-button
           :icon="Setting"
@@ -40,8 +43,8 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   flex-direction: column;
   height: 100dvh;
   min-height: 100vh;
-  background: #f4f8fc;
-  color: #1f2937;
+  background: #f6f5ef;
+  color: #242520;
   overflow: hidden;
 }
 
@@ -50,15 +53,36 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 28px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 0 var(--gutter);
+  height: 64px;
+  background: #fffef9;
+  border-bottom: 1px solid #d8d7cc;
 }
 
 .app-header h1 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.7px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.app-header h1 span {
+  margin-left: 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--el-border-color);
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #53534b;
+}
+
+@media (max-width: 520px) {
+  .app-header h1 span {
+    display: none;
+  }
 }
 
 .header-actions {

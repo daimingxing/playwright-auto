@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import EmptyArt from "../../components/EmptyArt.vue";
+import ProjectHeading from "../../components/ProjectHeading.vue";
 import { Back, Download, MagicStick, Setting, UploadFilled } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import { computed, onMounted, ref, watch } from "vue";
@@ -26,6 +28,7 @@ import { formatBatchStatus, formatDateTime } from "./ai-import-view";
 const route = useRoute();
 const router = useRouter();
 const projectKey = String(route.params.projectKey);
+const projectName = ref("");
 
 const loading = ref(false);
 const previewing = ref(false);
@@ -85,6 +88,7 @@ async function loadPage() {
       listAiImportBatches(projectKey),
       loadAiModels()
     ]);
+    projectName.value = project.name;
     envs.value = project.envs;
     const validEnv = getProjectEnv(project)?.key ?? project.defaultEnv;
     selectedEnv.value = validEnv;
@@ -173,7 +177,7 @@ onMounted(() => {
         <el-button text :icon="Back" @click="router.push(`/projects/${projectKey}`)">
           返回用例管理
         </el-button>
-        <h2>{{ projectKey }} · AI 批量导入</h2>
+        <ProjectHeading :project-key="projectKey" :name="projectName" title="AI 批量导入" />
       </div>
       <div class="toolbar-actions">
         <el-button :icon="Download" @click="handleDownloadTemplate">
@@ -187,7 +191,7 @@ onMounted(() => {
         <template #header>
           <div class="card-header">
             <span>发起新的 AI 自动化导入</span>
-            <span class="card-tip">AI 将亲自在真实浏览器中测试并独立复跑验证，通过的用例自动入库</span>
+            <span class="card-tip">AI 在浏览器中执行并独立复跑，验证通过的用例自动入库</span>
           </div>
         </template>
 
@@ -271,7 +275,7 @@ onMounted(() => {
             class="hidden-input"
             @change="handleFileChange"
           />
-          <el-button :icon="UploadFilled" :loading="previewing" @click="triggerFilePick">
+          <el-button class="pick-file" :icon="UploadFilled" :loading="previewing" @click="triggerFilePick">
             {{ selectedFile ? `重新选择 Excel（当前：${selectedFile.name}）` : "上传测试用例 Excel（.xlsx）" }}
           </el-button>
           <el-button
@@ -344,7 +348,8 @@ onMounted(() => {
           </div>
         </template>
 
-        <el-table :data="batches" border stripe empty-text="暂无导入记录">
+        <el-table :data="batches" border stripe>
+          <template #empty><EmptyArt kind="imports" label="暂无导入记录" /></template>
           <el-table-column label="创建时间" width="175">
             <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
           </el-table-column>
@@ -396,22 +401,9 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 20px 28px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
   overflow: hidden;
-}
-
-.toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.toolbar h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
 }
 
 .page-body {
@@ -434,7 +426,7 @@ onMounted(() => {
 .card-tip {
   font-size: 13px;
   font-weight: 400;
-  color: #6b7280;
+  color: #706f67;
 }
 
 .form-row {
@@ -454,11 +446,32 @@ onMounted(() => {
 
 .form-item label {
   font-size: 13px;
-  color: #4b5563;
+  color: #55554e;
 }
 
 .mode-item {
   min-width: 300px;
+}
+
+.pick-file {
+  max-width: 100%;
+  min-height: 42px;
+  height: auto;
+  border-style: dashed;
+  border-color: #b3ac96;
+  background: #fbfaf5;
+  flex: 1 1 320px;
+}
+
+.pick-file :deep(span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.pick-file :deep(.el-icon) {
+  color: #b54a13;
+  font-size: 19px;
 }
 
 .upload-bar {
@@ -475,7 +488,7 @@ onMounted(() => {
 .preview-panel {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #e1e0d8;
 }
 
 .preview-summary {

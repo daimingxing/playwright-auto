@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import EmptyArt from "../../components/EmptyArt.vue";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { TableInstance } from "element-plus";
 import { ElMessage } from "element-plus";
 import {
   ArrowDown,
+  Aim,
+  Clock,
+  EditPen,
+  Link,
+  Mouse,
+  Pointer,
+  View,
   ArrowUp,
   Back,
   CopyDocument,
@@ -63,6 +71,12 @@ import { formatLocatorSummary, type LocatorBuilderState } from "../../../../shar
 
 const route = useRoute();
 const router = useRouter();
+const stepIcons = {
+  goto: Link, click: Pointer, doubleClick: Pointer, rightClick: Mouse, hover: Aim,
+  fill: EditPen, select: Select, wait: Clock, assertVisible: View,
+  assertText: DocumentChecked, assertValue: DocumentChecked, assertUrl: Link, assertTitle: DocumentChecked
+} satisfies Record<StepType, unknown>;
+
 const projectKey = String(route.params.projectKey);
 const caseKey = String(route.params.caseKey);
 const item = ref<CaseMeta | null>(null);
@@ -442,7 +456,7 @@ onMounted(loadCase);
         <el-button text :icon="Back" class="back-btn" @click="router.push(`/projects/${projectKey}`)">返回用例管理</el-button>
         <h2>{{ item.name }}</h2>
       </div>
-      <div class="toolbar-actions btn-shadow-md">
+      <div class="toolbar-actions">
         <el-button v-if="!isRecording" @click="startRecordCase">
           <i style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #f56c6c; margin-right: 6px;"></i>开始录制
         </el-button>
@@ -556,7 +570,7 @@ onMounted(loadCase);
                     item.practicalReview.failureMessage
                   }}
                 </p>
-                <div class="panel-actions btn-shadow-md">
+                <div class="panel-actions">
                   <el-button type="success" :loading="practicalReviewing" @click="runPracticalCheck"
                     >开始实测检查</el-button
                   >
@@ -569,7 +583,7 @@ onMounted(loadCase);
           </div>
         </el-collapse-item>
       </el-collapse>
-      <div class="step-actions btn-shadow-md">
+      <div class="step-actions">
         <el-dropdown trigger="click" @command="(type) => addStep(type as StepType)">
           <el-button type="primary">
             <el-icon><Plus /></el-icon>
@@ -626,15 +640,17 @@ onMounted(loadCase);
           @row-click="selectStep"
           @selection-change="updateBatch"
         >
+          <template #empty><EmptyArt kind="steps" label="暂无测试步骤" /></template>
           <el-table-column v-if="isBatchMode" type="selection" width="44" reserve-selection />
-          <el-table-column label="序号" width="60" align="center">
+          <el-table-column label="序号" class-name="step-track" width="60" align="center">
             <template #default="{ $index }">
               <span class="step-index">{{ getStepIndexLabel($index) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="步骤类型" width="120">
+          <el-table-column label="步骤类型" width="138">
             <template #default="{ row }">
               <div class="step-type">
+                <el-icon aria-hidden="true"><component :is="stepIcons[row.type as StepType]" /></el-icon>
                 <strong>{{ formatStepType(row.type).label }}</strong>
                 <span>{{ formatStepType(row.type).code }}</span>
               </div>
@@ -787,7 +803,8 @@ onMounted(loadCase);
       </el-drawer>
 
       <el-drawer v-model="practicalHistoryOpen" title="实测检查历史" size="520px">
-        <el-table :data="practicalHistory" border stripe empty-text="暂无实测检查历史">
+        <el-table :data="practicalHistory" border stripe>
+          <template #empty><EmptyArt kind="reports" label="暂无实测检查历史" /></template>
           <el-table-column prop="startedAt" label="开始时间" min-width="180" />
           <el-table-column prop="envKey" label="环境" width="100" />
           <el-table-column label="结果" width="90">
@@ -826,10 +843,9 @@ onMounted(loadCase);
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: 22px 28px 18px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
   overflow: hidden;
-  background: #f4f8fc;
 }
 
 .page :deep(.el-loading-spinner .circular) {
@@ -842,19 +858,6 @@ onMounted(loadCase);
   font-weight: 600;
 }
 
-.toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 10px;
-  align-items: flex-end;
-}
-
-.toolbar h2 {
-  margin: 8px 0 0;
-}
-
 .toolbar-actions {
   display: flex;
   gap: 8px;
@@ -863,39 +866,24 @@ onMounted(loadCase);
   justify-content: flex-end;
 }
 
-.back-btn {
-  color: #315f8f;
-  font-weight: 600;
-  margin-left: -8px; /* 抵消 el-button 的左内边距，使其与下方标题对齐 */
-}
-
-.back-btn:hover,
-.back-btn:focus {
-  color: #24466b;
-  background-color: #eef5fb;
-}
-
 .content {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 8px;
-  overflow: hidden;
+  grid-template-rows: auto auto minmax(200px, 1fr);
+  gap: 12px;
+  overflow: auto;
 }
 
 .minor-collapse {
   --el-collapse-border-color: #c7d9ee;
-  background: #f8fbff;
-  border: 1px solid #bfd4ec;
-  border-radius: 6px;
+  background: #faf9f5;
   flex: 0 0 auto;
   overflow: hidden;
-  box-shadow: 0 8px 20px rgba(55, 96, 140, 0.08);
 }
 
 .minor-collapse :deep(.el-collapse-item__header) {
-  background: linear-gradient(90deg, #eff7ff 0%, #f8fbff 62%, #ffffff 100%);
+  background: #fff;
   border-bottom: 0;
   cursor: pointer;
   height: 46px;
@@ -904,17 +892,17 @@ onMounted(loadCase);
 }
 
 .minor-collapse :deep(.el-collapse-item__header:hover) {
-  background: #edf6ff;
-  box-shadow: inset 3px 0 0 #409eff;
+  background: #faf8f0;
+  box-shadow: inset 3px 0 0 var(--el-color-primary);
 }
 
 .minor-collapse :deep(.el-collapse-item__header:focus-visible) {
-  box-shadow: inset 0 0 0 2px #409eff;
+  box-shadow: inset 0 0 0 2px var(--el-color-primary);
   outline: 0;
 }
 
 .minor-collapse :deep(.el-collapse-item__arrow) {
-  color: #2f5f98;
+  color: var(--el-color-primary);
   font-size: 16px;
   font-weight: 700;
 }
@@ -937,7 +925,7 @@ onMounted(loadCase);
 }
 
 .collapse-title > span:first-child {
-  color: #1f2937;
+  color: #242520;
   font-weight: 600;
 }
 
@@ -950,7 +938,7 @@ onMounted(loadCase);
 }
 
 .hint {
-  color: #64748b;
+  color: #676860;
   font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -958,10 +946,10 @@ onMounted(loadCase);
 }
 
 .open-cue {
-  background: #e8f3ff;
-  border: 1px solid #b7d7f8;
+  background: #fff0dd;
+  border: 1px solid var(--el-color-primary-light-8);
   border-radius: 999px;
-  color: #1d5f9f;
+  color: var(--el-color-primary);
   flex: 0 0 auto;
   font-size: 12px;
   font-weight: 600;
@@ -1034,7 +1022,7 @@ onMounted(loadCase);
 }
 
 .practical-result strong {
-  color: #1f2937;
+  color: #242520;
 }
 
 .practical-env-select {
@@ -1073,8 +1061,8 @@ onMounted(loadCase);
   overflow-wrap: anywhere;
   border: 1px solid #d8e2ed;
   border-radius: 6px;
-  background: #eef5fb;
-  color: #315f8f;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
   font-family: Consolas, "Courier New", monospace;
   font-size: 13px;
   line-height: 1.45;
@@ -1095,7 +1083,7 @@ onMounted(loadCase);
 
 .batch-count {
   padding: 0 8px;
-  color: #315f8f;
+  color: var(--el-color-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -1103,7 +1091,7 @@ onMounted(loadCase);
 .step-menu-label {
   display: inline-block;
   min-width: 72px;
-  color: #1f2937;
+  color: #242520;
 }
 
 .step-menu-code {
@@ -1119,20 +1107,27 @@ onMounted(loadCase);
 }
 
 .step-type {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 2px 7px;
   line-height: 1.25;
 }
 
+.step-type .el-icon {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 17px;
+  color: var(--ink);
+}
+
 .step-type strong {
-  color: #1f2937;
+  color: #242520;
   font-size: 14px;
   font-weight: 600;
 }
 
 .step-type span {
-  color: #8796aa;
+  color: #706f67;
   font-size: 12px;
 }
 
@@ -1150,7 +1145,7 @@ onMounted(loadCase);
   padding: 0;
   margin-left: 8px;
   border: 1px solid transparent;
-  color: #64748b;
+  color: #676860;
   border-radius: 4px; /* 统一的方形圆角 */
   transition:
     background-color 160ms ease,
@@ -1165,9 +1160,9 @@ onMounted(loadCase);
 
 .row-actions :deep(.el-button.action-btn:not(.is-disabled):hover),
 .row-actions :deep(.el-button.action-btn:not(.is-disabled):focus-visible) {
-  color: #2563eb;
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  color: #a73d09;
+  border-color: #ffc18b;
+  background: #fff3e7;
   box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.2);
 }
 
@@ -1202,7 +1197,7 @@ onMounted(loadCase);
 }
 
 .locator-summary strong {
-  color: #1f2937;
+  color: #242520;
   font-size: 13px;
   font-weight: 600;
 }
@@ -1213,9 +1208,42 @@ onMounted(loadCase);
   font-size: 12px;
 }
 
+.table-wrap :deep(td.step-track::before) {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px 50%;
+  border-left: 1px solid #c3b9a8;
+}
+
+.table-wrap :deep(tr:first-child td.step-track::before) {
+  top: 50%;
+}
+
+.table-wrap :deep(tr:last-child td.step-track::before) {
+  bottom: 50%;
+}
+
 .step-index {
-  color: #64748b;
-  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 20px;
+  border: 1px solid #c9c4b6;
+  background: white;
+  color: #55544b;
+  font: 600 13px Consolas, monospace;
+}
+
+.table-wrap :deep(.is-selected-step .step-index) {
+  border-color: #242520;
+  background: #242520;
+  color: white;
+}
+
+.table-wrap :deep(.is-selected-step td:first-child) {
+  box-shadow: inset 3px 0 var(--accent);
 }
 
 .table-wrap {
@@ -1231,11 +1259,11 @@ onMounted(loadCase);
 }
 
 .table-wrap :deep(.el-table__row.is-selected-step > td.el-table__cell) {
-  background: #dbeafe;
+  background: #ffdfbc;
 }
 
 .table-wrap :deep(.el-table__row.is-step-flash > td.el-table__cell) {
-  background: #bfdbfe;
+  background: #ffc18b;
   animation: step-slide 180ms ease;
 }
 
@@ -1260,7 +1288,7 @@ onMounted(loadCase);
 }
 
 .review-pass {
-  color: #67c23a;
+  color: var(--el-color-success);
   font-size: 13px;
 }
 
@@ -1275,8 +1303,8 @@ onMounted(loadCase);
   margin-left: 8px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #eef5fb;
-  color: #315f8f;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
   font-size: 12px;
 }
 
