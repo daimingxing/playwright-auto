@@ -2,13 +2,15 @@ import { shallowRef } from 'vue';
 import PrecisionStamp from './precision/Stamp.vue';
 import InkStamp from './ink/Stamp.vue';
 import ObsidianStamp from './obsidian/Stamp.vue';
-import OrbitStamp from './orbit/Stamp.vue';
+import LunaStamp from './luna/Stamp.vue';
+import GravityStamp from './gravity/Stamp.vue';
 import StrataStamp from './strata/Stamp.vue';
 import './dark.css';
 import './precision/theme.css';
 import './ink/theme.css';
 import './obsidian/theme.css';
-import './orbit/theme.css';
+import './luna/theme.css';
+import './gravity/theme.css';
 import './strata/theme.css';
 
 export const themes = [
@@ -40,13 +42,22 @@ export const themes = [
     stamp: ObsidianStamp
   },
   {
-    id: 'orbit',
+    id: 'luna',
     plainEntry: true,
-    name: '星轨',
+    name: '月境',
     dark: true,
-    logo: new URL('./orbit/mark.svg', import.meta.url).href,
-    banner: new URL('./orbit/workspace.webp', import.meta.url).href,
-    stamp: OrbitStamp
+    logo: new URL('./luna/mark.svg', import.meta.url).href,
+    banner: new URL('./luna/workspace.webp', import.meta.url).href,
+    stamp: LunaStamp
+  },
+  {
+    id: 'gravity',
+    plainEntry: true,
+    name: '引力',
+    dark: true,
+    logo: new URL('./gravity/mark.svg', import.meta.url).href,
+    banner: new URL('./gravity/workspace.webp', import.meta.url).href,
+    stamp: GravityStamp
   },
   {
     id: 'strata',
@@ -80,7 +91,9 @@ export function initTheme() {
   } catch {
     // 浏览器禁用本地存储时仍可在当前页面切换。
   }
-  applyTheme(saved);
+  // 已选择星轨的用户沿用冷色深色外观，其他用户保留原选择。
+  if (saved === 'orbit') selectTheme('luna');
+  else applyTheme(saved);
   window.addEventListener('storage', event => {
     if (event.key === storageKey) applyTheme(event.newValue);
   });
