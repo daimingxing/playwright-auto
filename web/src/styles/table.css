@@ -1,9 +1,23 @@
 .el-table {
-  --el-table-row-hover-bg-color: #e8f2ff;
+  --el-table-row-hover-bg-color: var(--row-hover);
+  --el-table-header-bg-color: var(--el-bg-color-page);
+  --el-table-header-text-color: var(--el-text-color-secondary);
+  --el-table-border-color: var(--el-border-color-lighter);
+  --el-table-text-color: var(--el-text-color-regular);
+  border-radius: 9px;
+}
+
+.el-table th.el-table__cell {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.el-table--border :is(th, td).el-table__cell {
+  border-right-color: transparent;
 }
 
 .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background: #f7f9fc;
+  background: var(--stripe);
 }
 
 .el-table__body tr.hover-row > td.el-table__cell,

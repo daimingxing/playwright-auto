@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 200" fill="#24251f">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="4" height="4">
+      <circle cx="1" cy="1" r=".88"/>
+    </pattern>
+    <pattern id="cut" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(55)">
+      <path stroke="#f2efdf" stroke-width="1.5" d="M0 0v5"/>
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".59" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .84  3 0 0 0 -1.32"/>
+    </filter>
+    <path id="bird" d="M0 0Q11-1 19 6 25-5 42-8 28-2 20 12 12 3 0 0"/>
+    <path id="pine" d="M0 0l-4 17 3-2-7 15 5-3-9 15 6-3-10 15 9-4-12 17 11-4-14 18 18-5-1 13h10L4 76l17 5L8 63l10 4L7 49l9 5L6 38l7 4-9-16 5 4-7-16 4 3Z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 37) scale(.65)"/>
+      <use href="#pine" transform="translate(23 12) scale(.95)"/>
+      <use href="#pine" transform="translate(47 41) scale(.7)"/>
+      <use href="#pine" transform="translate(71 25) scale(.86)"/>
+      <use href="#pine" transform="translate(94 48) scale(.58)"/>
+    </g>
+  </defs>
+  <circle cx="733" cy="112" r="94" fill="#ff6422"/>
+  <path fill="#f2efdf" d="m510 91 242-4-102 6zm231-32 191-6-5 7zm-128 50 270-4-129 6z"/>
+  <path fill="url(#dots)" d="m0 145 88-24 38 5 83-29 50 10 79-28 24 4 36-14 45 19 18-3 114 44 107 10 168-59 21 6 64-30 78 24 87-27v147H0z"/>
+  <path fill="#abae9a" d="m0 176 172-39 50 4 111-33 66 6 74-11 107 30 77-21 64 15 94-19 44-13 70-4 79-21 92-15v145H0z"/>
+  <path fill="#f2efdf" d="M25 163 493 145 91 170zm610-20 427-47-112 35z"/>
+  <path d="m124 181 207-43 27-10 38-8 62-27 42-11 61-40 35-2 24 14 17 5 51 31 51 18 71 31 127 28-188 24z"/>
+  <path fill="#f2efdf" d="M368 139 497 89l34-24 32-20 32-2 43 23 21 18-33-13 32 28-50-34 2 12-20-24 11 25-15-11-10 18 1-23-31 41 13-34-26 20 21-25-63 46 12-14z"/>
+  <path fill="url(#cut)" d="m222 168 233-66 84-39-105 73 60-23-41 32 66-15-23 42zm360-96 64 67-12-23 57 30-52-48 111 58 69 19-108-3z"/>
+  <path fill="#f2efdf" d="m0 185 512-29-120 14 431-6 120-9 157 45H0z"/>
+  <path fill="#e46a33" d="m530 181 357-8-178 8zm78 7 201-4-79 5zm67 7 75-1-33 3z"/>
+  <path d="m0 165 95-18 69 8 30-3 148 32 212 16H0zm690-28 84-19 52 1 106-33 56-7 112-51v172H858l84-16-166-11 132-14z"/>
+  <path fill="url(#dots)" d="M0 126 123 141l128 37 225 22H0zm432 43 241-43 211 43z"/>
+  <path fill="url(#cut)" d="m793 126 160-36 87-25-105 43 35-4-133 41z"/>
+  <use href="#grove" transform="translate(88 115) scale(.78)"/>
+  <use href="#grove" transform="translate(172 132) scale(.63)"/>
+  <use href="#grove" transform="translate(235 161) scale(.4)"/>
+  <use href="#grove" transform="translate(843 112) scale(.56)"/>
+  <use href="#grove" transform="translate(904 73) scale(.98)"/>
+  <use href="#grove" transform="translate(1001 -12) scale(1.55)"/>
+  <use href="#bird" transform="translate(271 57) rotate(10) scale(.65)"/>
+  <use href="#bird" transform="translate(314 38) rotate(-5)"/>
+  <use href="#bird" transform="translate(377 48) scale(.55)"/>
+  <use href="#bird" transform="translate(835 38) scale(.5)"/>
+  <use href="#bird" transform="translate(861 28) scale(.75)"/>
+  <path fill="#fff" filter="url(#grain)" opacity=".39" d="M0 0h1100v200H0z"/>
+</svg>

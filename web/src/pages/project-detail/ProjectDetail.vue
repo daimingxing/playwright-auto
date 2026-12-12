@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import EmptyArt from "../../components/EmptyArt.vue";
+import ProjectHeading from "../../components/ProjectHeading.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   ArrowDown,
+  Plus,
+  VideoPlay,
   Back,
   CopyDocument,
   Delete,
   Download,
   EditPen,
   InfoFilled,
+  Monitor,
+  List,
   MagicStick,
 } from "@element-plus/icons-vue";
 import { computed, onMounted, reactive, ref } from "vue";
@@ -47,6 +53,7 @@ import { formatPracticalReviewTime } from "../run-center/run-center";
 const route = useRoute();
 const router = useRouter();
 const projectKey = String(route.params.projectKey);
+const projectName = ref("");
 const dialogOpen = ref(false);
 const aiGenerateDialogOpen = ref(false);
 const cases = ref<CaseMeta[]>([]);
@@ -96,6 +103,7 @@ const {
  */
 async function loadProjectAuth() {
   const project = await getProject(projectKey);
+  projectName.value = project.name;
   envs.value = project.envs;
   activeEnv.value = getProjectEnv(project) ?? null;
   selectedEnv.value = activeEnv.value?.key ?? "";
@@ -337,11 +345,11 @@ onMounted(async () => {
         <el-button text :icon="Back" class="back-btn" @click="router.push('/')"
           >返回项目列表</el-button
         >
-        <h2>{{ projectKey }} 用例管理</h2>
+        <ProjectHeading :project-key="projectKey" :name="projectName" title="用例管理" />
       </div>
-      <div class="actions btn-shadow-md">
+      <div class="actions">
         <el-dropdown trigger="hover" @command="handleCreateCommand">
-          <el-button type="primary" size="large">
+          <el-button class="accent-action" type="primary" :icon="Plus" size="large">
             新建用例
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
@@ -359,12 +367,14 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
+          :icon="MagicStick"
           size="large"
           @click="router.push(`/projects/${projectKey}/ai-imports`)"
           >AI 批量导入</el-button
         >
         <el-button
           type="success"
+          :icon="VideoPlay"
           size="large"
           @click="router.push(`/projects/${projectKey}/runs`)"
           >运行测试</el-button
@@ -374,12 +384,9 @@ onMounted(async () => {
 
     <div class="content">
       <section class="auth-strip">
-        <div class="auth-title">
-          <strong>项目环境与登录态</strong>
-          <span>{{ activeEnv ? `${activeEnv.name}（${activeEnv.key}）` : "未配置环境" }}</span>
-        </div>
-        <div class="auth-controls btn-shadow-md">
-          <el-select v-model="selectedEnv" class="env-select" size="large" @change="changeEnv">
+        <strong class="auth-title"><el-icon><Monitor /></el-icon>项目环境与登录态</strong>
+        <div class="auth-controls">
+          <el-select v-model="selectedEnv" class="env-select" @change="changeEnv">
             <el-option
               v-for="env in envs"
               :key="env.key"
@@ -387,7 +394,7 @@ onMounted(async () => {
               :value="env.key"
             />
           </el-select>
-          <el-tag :type="hasAuth ? 'success' : 'warning'" effect="light" class="auth-tag">
+          <el-tag :type="hasAuth ? 'success' : 'warning'" effect="plain" class="auth-tag">
             登录态：{{ hasAuth ? "已保存" : "未保存" }}
           </el-tag>
           <el-tooltip v-if="authPath" :content="authPath" placement="top">
@@ -406,14 +413,14 @@ onMounted(async () => {
         </div>
       </section>
       <section class="list-block">
-        <h3>用例列表</h3>
         <div class="case-tools">
-          <el-radio-group v-model="statusFilter" @change="(value) => changeStatusFilter(value as CaseStatusFilter)">
+          <h3>用例列表 <small>{{ filteredCases.length }}</small></h3>
+          <el-radio-group class="status-filter" aria-label="用例状态筛选" v-model="statusFilter" @change="(value) => changeStatusFilter(value as CaseStatusFilter)">
             <el-radio-button v-for="option in statusOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </el-radio-button>
           </el-radio-group>
-          <div class="batch-actions btn-shadow-sm">
+          <div class="batch-actions">
             <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('draft')">设为草稿</el-button>
             <el-button size="small" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('ready')">设为待启用</el-button>
             <el-button size="small" type="success" :disabled="selectedKeys.length === 0" @click="changeBatchStatus('active')">设为启用</el-button>
@@ -421,6 +428,7 @@ onMounted(async () => {
         </div>
         <div class="table-wrap">
           <el-table class="case-table" :data="filteredCases" border stripe height="100%" row-key="key" @selection-change="updateSelection">
+            <template #empty><EmptyArt kind="cases" label="暂无符合条件的用例" /></template>
             <el-table-column type="selection" width="44" reserve-selection />
             <el-table-column prop="name" label="用例名称" min-width="240">
               <template #default="{ row }">
@@ -430,6 +438,7 @@ onMounted(async () => {
                     size="small"
                     effect="light"
                   >
+                    <el-icon><component :is="row.mode === 'script' ? MagicStick : List" /></el-icon>
                     {{ formatCaseMode(row.mode).label }}
                   </el-tag>
                   <span
@@ -447,7 +456,7 @@ onMounted(async () => {
             <el-table-column
               prop="startPath"
               label="起始路径"
-              min-width="220"
+              min-width="180"
             />
             <el-table-column label="用例状态" width="140">
               <template #default="{ row }">
@@ -463,7 +472,7 @@ onMounted(async () => {
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="检查状态" width="130">
+            <el-table-column label="检查状态" width="112">
               <template #default="{ row }">
                 <el-tag
                   :type="formatCheckStatus(row).type"
@@ -491,9 +500,9 @@ onMounted(async () => {
                 {{ formatPracticalReviewTime(row.practicalReview) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="220">
+            <el-table-column label="操作" width="180">
               <template #default="{ row }">
-                <div class="row-actions btn-shadow-sm">
+                <div class="row-actions">
                   <el-button
                     class="icon-btn edit-btn"
                     size="small"
@@ -541,19 +550,19 @@ onMounted(async () => {
           <template #title>
             <div class="collapse-title">
               <span>{{ trashTitle }}</span>
-              <span class="hint">次要区域，展开后可恢复或彻底删除</span>
+              <span class="hint">展开后可恢复或彻底删除用例</span>
             </div>
           </template>
           <div class="table-wrap minor-table-wrap">
             <!-- 回收站表要保留足够的最小宽度，避免被容器压扁后失去横向滚动。 -->
             <el-table
-              class="trash-table btn-shadow-sm"
+              class="trash-table"
               :data="trash"
               border
               stripe
               height="100%"
-              empty-text="回收站暂无用例"
             >
+              <template #empty><EmptyArt kind="trash" label="回收站暂无用例" /></template>
               <el-table-column prop="name" label="用例名称" min-width="260" />
               <el-table-column prop="key" label="目录编号" min-width="160" />
               <el-table-column
@@ -567,7 +576,7 @@ onMounted(async () => {
               </el-table-column>
               <el-table-column label="操作" width="260">
                 <template #default="{ row }">
-                  <div class="trash-actions btn-shadow-sm">
+                  <div class="trash-actions">
                     <el-button size="small" @click="restoreItem(row)"
                       >恢复</el-button
                     >
@@ -619,34 +628,9 @@ onMounted(async () => {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: 22px 28px 18px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
   overflow: hidden;
-}
-
-.toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-  align-items: flex-end;
-}
-
-.toolbar h2 {
-  margin: 8px 0 0;
-}
-
-.back-btn {
-  color: #315f8f;
-  font-weight: 600;
-  margin-left: -8px;
-}
-
-.back-btn:hover,
-.back-btn:focus {
-  color: #24466b;
-  background-color: #eef5fb;
 }
 
 .actions {
@@ -660,64 +644,103 @@ onMounted(async () => {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  overflow: hidden;
+  grid-template-rows: auto minmax(240px, 1fr) auto;
+  gap: 12px;
+  overflow: auto;
 }
 
 .auth-strip {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #dbe4ef;
-  border-radius: 8px;
   display: flex;
   flex: 0 0 auto;
   gap: 16px;
   justify-content: space-between;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 10px 16px;
 }
 
 .auth-title {
-  display: grid;
-  gap: 3px;
-  min-width: 160px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
-.auth-title strong {
-  color: #1f2937;
-  font-size: 15px;
+.auth-title .el-icon {
+  font-size: 18px;
+  color: var(--ink);
 }
 
-.auth-title span {
-  color: #64748b;
+.auth-tag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.auth-strip .auth-tag {
+  border: none;
   font-size: 13px;
 }
 
+.case-name-cell :deep(.el-tag__content) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.case-name-cell :deep(.el-tag) {
+  flex-shrink: 0;
+}
+
 .auth-controls {
+  flex: 1;
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  justify-content: flex-end;
+  justify-content: flex-start;
   min-width: 0;
 }
 
 .env-select {
-  width: 220px;
+  width: 210px;
 }
 
 .auth-tag {
   flex: 0 0 auto;
 }
 
+.auth-controls :deep(.el-button:first-of-type) {
+  margin-left: auto;
+}
+
+@media (max-width: 1040px) {
+  .auth-strip {
+    flex-wrap: wrap;
+  }
+
+  .auth-controls {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
 .auth-help {
-  color: #64748b;
+  color: var(--el-text-color-secondary);
   cursor: help;
   font-size: 16px;
 }
 
 .list-block {
+  background: white;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -726,7 +749,57 @@ onMounted(async () => {
 
 .list-block h3 {
   flex: 0 0 auto;
-  margin: 0 0 8px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.list-block small {
+  color: var(--el-text-color-secondary);
+  font-weight: 500;
+}
+
+.status-filter {
+  gap: 4px;
+}
+
+.status-filter :deep(.el-radio-button) {
+  --el-radio-button-checked-bg-color: transparent;
+  --el-radio-button-checked-border-color: transparent;
+  --el-radio-button-checked-text-color: var(--el-color-primary);
+}
+
+.status-filter :deep(.el-radio-button .el-radio-button__inner) {
+  outline: none;
+  border: 0;
+  padding: 9px 15px;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  box-shadow: none;
+}
+
+.status-filter :deep(.el-radio-button .el-radio-button__inner:hover) {
+  color: var(--el-color-primary);
+  background: var(--el-fill-color-light);
+}
+
+.status-filter :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  background: transparent;
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
+.status-filter :deep(.el-radio-button.is-active .el-radio-button__inner::after) {
+  content: "";
+  position: absolute;
+  inset: auto 10px 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+.status-filter :deep(input:focus-visible + .el-radio-button__inner) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 1px;
 }
 
 .case-tools {
@@ -735,11 +808,12 @@ onMounted(async () => {
   flex: 0 0 auto;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
 
 .batch-actions {
+  margin-left: auto;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -762,10 +836,8 @@ onMounted(async () => {
 }
 
 .minor-collapse {
-  --el-collapse-border-color: #dbe4ef;
+  --el-collapse-border-color: var(--el-border-color-light);
   background: #ffffff;
-  border: 1px solid #dbe4ef;
-  border-radius: 6px;
   flex: 0 0 auto;
   overflow: hidden;
 }
@@ -794,12 +866,12 @@ onMounted(async () => {
 }
 
 .collapse-title > span:first-child {
-  color: #1f2937;
+  color: var(--el-text-color-primary);
   font-weight: 600;
 }
 
 .hint {
-  color: #64748b;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
@@ -832,73 +904,33 @@ onMounted(async () => {
   height: 30px;
   padding: 0;
   border-radius: 7px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--el-text-color-secondary);
 }
 
-.row-actions :deep(.icon-btn:not(.is-disabled):hover),
-.row-actions :deep(.icon-btn:not(.is-disabled):focus-visible) {
-  transform: none;
-}
-
-.row-actions :deep(.icon-btn .el-icon) {
-  font-size: 16px;
-}
-
-.row-actions :deep(.edit-btn) {
-  color: #ffffff;
-  border: 1px solid #409eff;
-  background: #409eff;
-}
-
-.row-actions :deep(.edit-btn:hover),
-.row-actions :deep(.edit-btn:focus-visible) {
-  color: #ffffff;
-  border-color: #66b1ff;
-  background: #66b1ff;
-}
-
-.row-actions :deep(.copy-btn) {
-  color: #6b7a90;
-  border: 1px solid #c9d2dc;
-  background: #f7f9fc;
-}
-
-.row-actions :deep(.copy-btn:hover),
-.row-actions :deep(.copy-btn:focus-visible) {
-  color: #5c6a80;
-  border-color: #b8c4d1;
-  background: #eef3f8;
-}
-
-.row-actions :deep(.export-btn) {
-  color: #475569;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-}
-
-.row-actions :deep(.export-btn:hover),
-.row-actions :deep(.export-btn:focus-visible) {
-  color: #1f4f7a;
-  border-color: #93c5fd;
-  background: #eff6ff;
+.row-actions :deep(.icon-btn:hover) {
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
 }
 
 .row-actions :deep(.delete-btn) {
   margin-left: auto;
-  color: #ffffff;
-  box-shadow: 0 1px 6px rgba(220, 38, 38, 0.22);
 }
 
-.row-actions :deep(.delete-btn:hover),
-.row-actions :deep(.delete-btn:focus-visible) {
-  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+.row-actions :deep(.delete-btn:hover) {
+  background: var(--el-color-danger-light-9);
+  color: var(--el-color-danger);
 }
 
 .case-name-link {
+  font-weight: 500;
+  color: var(--el-text-color-primary);
   cursor: pointer;
 }
 
 .case-name-link:hover {
-  color: #315f8f;
+  color: var(--el-color-primary);
 }
 
 .trash-actions {

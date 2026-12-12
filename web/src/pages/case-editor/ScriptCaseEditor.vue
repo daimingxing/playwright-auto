@@ -215,28 +215,16 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 20px 28px;
+  padding: 16px var(--gutter) 18px;
   box-sizing: border-box;
-  gap: 16px;
   overflow: hidden;
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
 .toolbar-title {
+  align-items: flex-start;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.back-btn {
-  align-self: flex-start;
-  padding-left: 0;
 }
 
 .title-row {
@@ -274,8 +262,9 @@ onMounted(() => {
   flex-direction: column;
   min-height: 0;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
   padding: 16px;
 }
 
@@ -286,7 +275,7 @@ onMounted(() => {
 .source-panel h3 {
   margin: 0 0 12px;
   font-size: 15px;
-  color: #111827;
+  color: var(--el-text-color-primary);
 }
 
 .source-list {
@@ -299,14 +288,14 @@ onMounted(() => {
 .source-row dt {
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
   margin-bottom: 4px;
 }
 
 .source-row dd {
   margin: 0;
   font-size: 13px;
-  color: #1f2937;
+  color: var(--el-text-color-primary);
   line-height: 1.5;
   word-break: break-word;
 }
@@ -338,7 +327,7 @@ onMounted(() => {
 .updated-time,
 .shortcut-tip {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
 }
 
 .code-textarea {
@@ -350,8 +339,8 @@ onMounted(() => {
   padding: 14px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--code-bg);
+  color: var(--code-text);
   font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
   font-size: 13px;
   line-height: 1.6;
@@ -359,6 +348,17 @@ onMounted(() => {
 }
 
 .code-textarea:focus {
-  border-color: #3b82f6;
+  border-color: var(--el-color-primary);
+}
+@media (max-width: 900px) {
+  .workspace.has-source {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 200px minmax(360px, 1fr);
+    overflow: auto;
+  }
+
+  .editor-header, .title-row {
+    flex-wrap: wrap;
+  }
 }
 </style>

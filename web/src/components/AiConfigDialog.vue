@@ -535,7 +535,7 @@ async function submit() {
 .model-sidebar {
   display: flex;
   flex-direction: column;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   background: #f9fafb;
   overflow: hidden;
@@ -546,7 +546,7 @@ async function submit() {
   align-items: center;
   justify-content: space-between;
   padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--el-border-color-light);
   background: #ffffff;
 }
 
@@ -556,7 +556,7 @@ async function submit() {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
   text-align: center;
   flex: 1;
@@ -587,12 +587,13 @@ async function submit() {
 }
 
 .model-item:hover {
-  border-color: #bfdbfe;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .model-item.active {
-  border-color: #3b82f6;
-  background: #eff6ff;
+  border-color: var(--el-color-primary-light-7);
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--el-color-primary-light-9);
 }
 
 .model-item-main {
@@ -609,10 +610,16 @@ async function submit() {
 .model-name {
   font-weight: 600;
   font-size: 13px;
-  color: #111827;
+  color: var(--el-text-color-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.model-item-sub > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: Consolas, monospace;
 }
 
 .model-item-sub {
@@ -621,7 +628,7 @@ async function submit() {
   gap: 6px;
   margin-top: 4px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -638,7 +645,7 @@ async function submit() {
 }
 
 .model-editor {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   padding: 16px;
   background: #ffffff;
@@ -668,7 +675,7 @@ async function submit() {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.4;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
 }
 
 .sub-collapse,
@@ -688,7 +695,7 @@ async function submit() {
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  color: #374151;
+  color: var(--el-text-color-regular);
 }
 
 .dialog-footer {
@@ -702,7 +709,7 @@ async function submit() {
 .footer-tip {
   text-align: left;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
 }
 
 .footer-tip.success { color: #047857; }

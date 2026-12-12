@@ -22,6 +22,16 @@ describe('表格展示样式约束', () => {
     }
   });
 
+  it.each(['precision', 'ink'])('%s 主题的隔行、悬停和步骤选中色各不相同', (id) => {
+    const css = readFileSync(`web/src/themes/${id}/theme.css`, 'utf8');
+    const colors = ['stripe', 'row-hover', 'step-selected'].map(name => {
+      const color = css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
+      expect(color).toBeDefined();
+      return color;
+    });
+    expect(new Set(colors).size).toBe(3);
+  });
+
   it('表格状态色区分隔行、悬停和步骤选中', () => {
     const content = readFileSync('web/src/styles/table.css', 'utf8');
     const caseEditor = readFileSync('web/src/pages/case-editor/CaseEditor.vue', 'utf8');
@@ -34,8 +44,8 @@ describe('表格展示样式约束', () => {
     expect(content).toContain(nativeHoverRule);
     expect(content.indexOf(hoverRule)).toBeGreaterThan(content.indexOf(stripeRule));
     expect(content.indexOf(nativeHoverRule)).toBeGreaterThan(content.indexOf(stripeRule));
-    expect(content).toContain('--el-table-row-hover-bg-color: #e8f2ff');
-    expect(content).toContain('background: #f7f9fc');
-    expect(caseEditor).toContain('background: #dbeafe');
+    expect(content).toContain('--el-table-row-hover-bg-color: var(--row-hover)');
+    expect(content).toContain('background: var(--stripe)');
+    expect(caseEditor).toContain('background: var(--step-selected)');
   });
 });

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel" x2="0.35" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#e6f4fb"/><stop offset="1" stop-color="#a6c4d5"/>
+    </linearGradient>
+    <linearGradient id="teal" x2=".8" y2="1">
+      <stop stop-color="#72f3e6"/><stop offset=".65" stop-color="#00b6bd"/><stop offset="1" stop-color="#007c91"/>
+    </linearGradient>
+    <linearGradient id="navy" x2=".2" y2="1">
+      <stop stop-color="#4a748a"/><stop offset="1" stop-color="#12374e"/>
+    </linearGradient>
+    <pattern id="rollers" width="13" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-34)">
+      <rect width="11" height="24" rx="2" fill="url(#steel)" stroke="#799bad"/>
+    </pattern>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#66a7ba"/>
+    </pattern>
+    <g id="part" stroke="#168fa3">
+      <path d="m0 0 24-11L48 0 24 12Z" fill="#acfff4"/>
+      <path d="m0 0 24 12v25L0 25Z" fill="url(#teal)"/>
+      <path d="M24 12 48 0v25L24 37Z" fill="#008197"/>
+      <path d="m10-1 14-6 13 6-13 7Z" fill="#43d5d6"/>
+      <path d="m29 18 14-7m-14 12 10-5" stroke="#7affed" stroke-width="2"/>
+    </g>
+    <g id="hub" stroke="#345c74">
+      <circle r="21" fill="url(#steel)" stroke-width="2"/>
+      <circle r="15" fill="url(#navy)"/>
+      <circle r="10" fill="#16455e" stroke="#59eadb" stroke-width="3"/>
+      <circle r="4" fill="#aee5ec"/>
+    </g>
+    <path id="cross" d="M-6 0H6M0-6V6" stroke="#4392a5" stroke-width="1.5"/>
+    <g id="foot" stroke="#51778e">
+      <path d="M0 0h16v27H0Z" fill="url(#steel)"/>
+      <path d="m16 0 9-7v25l-9 9Z" fill="#7798ad"/>
+      <path d="M-5 26h26v5H-5Z" fill="#21465d"/>
+    </g>
+  </defs>
+  <!-- 制图辅助线与定位标记 -->
+  <g stroke="#549baf" opacity=".55">
+    <path d="M5 139h144l34-34h91l33 33h489M72 165h147l27-27M190 40h107l26 26h52M661 90h87l31-31h68"/>
+    <path d="M357 0v220M609 0v220M116 119h59l44-44h117M698 35h127M330 206h504" stroke-dasharray="5 6"/>
+    <circle cx="481" cy="161" r="142" stroke-dasharray="3 5"/>
+    <circle cx="481" cy="161" r="129"/>
+    <ellipse cx="465" cy="182" rx="346" ry="43"/>
+  </g>
+  <path d="M116 54h84v43h-84zm601 45h126v88H717z" fill="url(#dots)" opacity=".46"/>
+  <use href="#cross" x="182" y="105"/><use href="#cross" x="357" y="40"/>
+  <use href="#cross" x="609" y="35"/><use href="#cross" x="779" y="59"/>
+  <g fill="#009eaa"><circle cx="149" cy="139" r="3"/><circle cx="748" cy="90" r="3"/><circle cx="218" cy="165" r="3"/></g>
+  <path d="m188 187 98-41h424l93 30-86 31H317Z" fill="#77b8c7" opacity=".17"/>
+  <!-- 滚筒输送线 -->
+  <use href="#foot" x="481" y="165"/><use href="#foot" x="689" y="165"/>
+  <path d="M449 152h282l26-21H478Z" fill="url(#rollers)" stroke="#356380"/>
+  <path d="M449 152h282v21H449Z" fill="url(#navy)" stroke="#254961"/>
+  <path d="m731 152 26-21v21l-26 21Z" fill="#56839a" stroke="#254961"/>
+  <path d="M457 158h266" stroke="#32d9d3" stroke-width="3"/>
+  <path d="M463 166h259" stroke="#96bfce" stroke-width="3" stroke-dasharray="3 15"/>
+  <use href="#part" x="656" y="109"/>
+  <use href="#part" x="536" y="96"/>
+  <!-- 底座、驱动关节和夹具 -->
+  <g stroke="#31596f" stroke-width="1.5">
+    <path d="M282 173 312 155H430l25 17-26 21H303Z" fill="url(#steel)"/>
+    <path d="M282 173 303 193h126l26-21v10l-26 21H303l-21-19Z" fill="url(#navy)"/>
+    <path d="M322 145h94l9 25c0 25-111 25-111 0Z" fill="url(#steel)"/>
+    <ellipse cx="369" cy="145" rx="47" ry="13" fill="#305971"/>
+    <path d="M335 120v26c0 14 68 14 68 0v-26Z" fill="url(#teal)"/>
+    <path d="M310 183h37m47 0h23" stroke="#7fa8b7" stroke-width="2"/>
+    <path d="M349 125C319 90 332 41 388 28S510 18 555 65" stroke="#153e58" stroke-width="6"/>
+    <path d="M352 125C323 90 336 45 388 32S510 22 555 69" stroke="#3bc0c3" stroke-width="2"/>
+    <path d="m354 101 67-69 31 9 16 27-73 76-35-3Z" fill="url(#navy)"/>
+    <path d="M347 102 409 36Q425 20 442 37l11 17-65 82q-16 16-37 2-16-15-4-36Z" fill="url(#steel)"/>
+    <path d="m381 93 30-35 13 11-29 36Z" fill="#a0c4d5" stroke="#7596ad"/>
+    <path d="m384 87 22-26" stroke="#009eab" stroke-width="5"/>
+    <path d="m430 31 112 8 29 17-6 24-129-7Z" fill="url(#navy)"/>
+    <path d="M430 26 547 39 558 53 548 72 427 64Z" fill="url(#steel)"/>
+    <path d="m449 33 75 8 9 7-84-7Z" fill="white" stroke="none"/>
+    <path d="m464 51 47 5" stroke="#00a6ae" stroke-width="6"/>
+    <path d="m525 53-3 8m8-7-3 8m8-7-3 8" stroke-width="2"/>
+    <path d="M545 56h29v23h-29Z" fill="url(#steel)"/>
+    <path d="M540 74h39v10h-39Z" fill="url(#navy)"/>
+    <path d="M542 84h9l-13 11v13h-7V92Zm25 0h9l10 8v16h-7V95Z" fill="url(#steel)"/>
+  </g>
+  <use href="#hub" transform="translate(365 119) scale(1.24)"/>
+  <use href="#hub" transform="translate(427 46) scale(1.12)"/>
+  <use href="#hub" transform="translate(556 56) scale(.75)"/>
+  <path d="M313 197h38" stroke="#42f4db" stroke-width="3"/>
+  <g stroke="#0095a6" stroke-width="1.3">
+    <path d="M300 118H254v58h48m-42-58h-12m12 58h-12M466 30V13h63v20m-63-25v10m63-10v10"/>
+    <path d="m515 96v-9h10m76 9v-9h-10m-76 37v10h10m76-10v10h-10" stroke-width="2.5"/>
+  </g>
+</svg>

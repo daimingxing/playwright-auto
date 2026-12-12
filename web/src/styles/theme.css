@@ -1,0 +1,205 @@
+:root {
+  --gutter: clamp(16px, 2.2vw, 44px);
+  --el-font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --el-color-success: #0b896d;
+  --el-color-success-dark-2: #096b55;
+  --el-color-success-light-3: #169d80;
+  --el-color-success-light-5: #85c6b7;
+  --el-color-success-light-8: #c9ede2;
+  --el-color-success-light-9: #e9f9f3;
+  --el-color-warning: #ba710c;
+  --el-color-danger: #d63f53;
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  scrollbar-width: thin;
+}
+
+body {
+  color: var(--el-text-color-primary);
+  margin: 0;
+}
+
+.el-button {
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.el-button + .el-button {
+  margin-left: 8px;
+}
+
+.el-button--primary:not(.is-plain, .is-text, .is-link, .is-disabled) {
+  font-weight: 600;
+  box-shadow: 0 2px 4px #00000014;
+}
+
+.el-button--large {
+  border-radius: var(--panel-radius);
+}
+
+.el-button--small,
+.el-tag {
+  border-radius: var(--tag-radius);
+}
+
+.el-tag {
+  font-weight: 500;
+  border-color: transparent;
+}
+
+.el-dialog, .el-message-box {
+  border-radius: var(--dialog-radius);
+  padding: 24px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+
+.el-dialog__header, .el-drawer__header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  margin-bottom: 22px;
+}
+
+.el-dialog__title, .el-drawer__title, .el-message-box__title {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.el-dialog__headerbtn {
+  top: 12px;
+  right: 12px;
+}
+
+.el-overlay {
+  background-color: var(--overlay);
+}
+
+.el-card, .app-main .minor-collapse, .app-main .auth-strip {
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--el-border-color-light);
+  box-shadow: var(--panel-shadow);
+}
+
+.el-card__header {
+  font-size: 15px;
+  font-weight: 600;
+  border-color: var(--el-border-color-lighter);
+}
+
+.el-card__header > span:first-child::before,
+.el-card__header .card-header > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  margin-right: 9px;
+  border-radius: var(--tag-radius);
+  vertical-align: -2px;
+  background: var(--accent);
+}
+
+.page-body > .el-card {
+  flex-shrink: 0;
+}
+
+.app-main .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-main .toolbar h2 {
+  margin: 3px 0 0;
+  color: var(--el-text-color-primary);
+  font-size: 21px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-main .toolbar .el-button.is-text {
+  height: 24px;
+  padding: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.app-main .toolbar .el-button.is-text:hover {
+  background: transparent;
+  color: var(--el-color-primary);
+}
+
+.toolbar-actions, .toolbar .actions {
+  flex-wrap: wrap;
+}
+
+.toolbar-actions > .el-button, .toolbar .actions > .el-button,
+.auth-controls > .el-button {
+  margin-left: 0;
+}
+
+.toolbar h2:not(.project-heading)::before {
+  display: inline-block;
+  content: "";
+  background: var(--accent);
+  width: 5px;
+  height: .85em;
+  box-shadow: 3px 0 var(--art-tint);
+  margin-right: 10px;
+}
+
+.el-button:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.el-button--primary.is-plain:not(.is-disabled) {
+  --el-button-bg-color: #fff;
+  --el-button-border-color: var(--el-color-primary-light-7);
+  --el-button-hover-bg-color: var(--el-color-primary-light-8);
+  --el-button-hover-border-color: var(--el-color-primary);
+  --el-button-hover-text-color: var(--el-color-primary-dark-2);
+}
+
+.el-button.el-button--primary.is-disabled:not(.is-text, .is-link) {
+  background-color: var(--el-fill-color-light);
+  border-color: var(--el-border-color-light);
+  color: var(--el-text-color-secondary);
+}
+
+.el-input, .el-textarea, .el-select {
+  --el-input-focus-border-color: var(--accent);
+  --el-select-input-focus-border-color: var(--accent);
+}
+
+.app-main .toolbar > :first-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.el-table .el-table__empty-text {
+  color: var(--el-text-color-secondary);
+  line-height: 1.5;
+  width: 100%;
+}
+
+.el-button--large {
+  height: 38px;
+  padding-inline: 18px;
+}
+
+.el-card__header {
+  background: linear-gradient(100deg, var(--el-fill-color-light), white 75%);
+}
+
+.el-dialog__title, .el-drawer__title {
+  border-left: 4px solid var(--accent);
+  padding-left: 10px;
+}
+
+.el-table .cell {
+  font-variant-numeric: tabular-nums;
+}

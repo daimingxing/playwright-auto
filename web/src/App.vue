@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ThemeSwitcher from "./components/ThemeSwitcher.vue";
+import { activeTheme } from "./themes";
 import { Setting } from "@element-plus/icons-vue";
 import AiConfigDialog from "./components/AiConfigDialog.vue";
 import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
@@ -7,8 +9,12 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
 <template>
   <main class="app-shell">
     <header class="app-header">
-      <h1>Playwright 自动化测试平台</h1>
+      <h1>
+        <img :src="activeTheme.logo" alt="" width="35" height="35" />
+        Playwright <span>自动化测试平台</span>
+      </h1>
       <div class="header-actions">
+        <ThemeSwitcher />
         <el-button
           :icon="Setting"
           plain
@@ -40,8 +46,8 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   flex-direction: column;
   height: 100dvh;
   min-height: 100vh;
-  background: #f4f8fc;
-  color: #1f2937;
+  background: var(--el-bg-color-page);
+  color: var(--ink);
   overflow: hidden;
 }
 
@@ -50,21 +56,73 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 28px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 0 var(--gutter);
+  height: var(--header-height);
+  background: var(--header-bg);
+  border-bottom: var(--header-border);
 }
 
 .app-header h1 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--header-title);
+  letter-spacing: -.5px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.app-header h1 span {
+  margin-left: 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--header-divider);
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--header-subtitle);
+}
+
+@media (max-width: 620px) {
+  .app-header h1 span {
+    display: none;
+  }
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .app-header h1 {
+    font-size: 17px;
+    gap: 5px;
+  }
+
+  .app-header h1 img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-actions :deep(.el-button) {
+    padding-inline: 7px;
+  }
+}
+
+.header-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+@media (max-width: 360px) {
+  .app-header h1 img {
+    display: none;
+  }
 }
 
 .app-main {

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { activeTheme } from '../../themes';
+import EmptyArt from "../../components/EmptyArt.vue";
+import ProjectStamp from '../../components/ProjectStamp.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { ArrowDown, ArrowRight, Delete, Download, Monitor, Setting } from '@element-plus/icons-vue';
-import { onMounted, reactive, ref } from 'vue';
+import { ArrowDown, Right, Delete, Download, Link, Monitor, Plus, Setting } from '@element-plus/icons-vue';
+import { computed, onMounted, reactive, ref, triggerRef } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EnvMeta, ProjectMeta } from '../../../../shared/types';
 import {
@@ -21,6 +24,7 @@ const loading = ref(false);
 const dialogOpen = ref(false);
 const envDialogOpen = ref(false);
 const projects = ref<ProjectMeta[]>([]);
+const envCount = computed(() => projects.value.reduce((total, project) => total + project.envs.length, 0));
 const activeProject = ref<ProjectMeta | null>(null);
 const envMode = ref<'create' | 'edit'>('create');
 const envForm = reactive({
@@ -92,6 +96,8 @@ function hasMultipleEnvs(project: ProjectMeta) {
  */
 function selectEnv(project: ProjectMeta, envKey: string) {
   setProjectEnv(project.key, envKey);
+  // 环境选择保存在 localStorage，主动刷新卡片，让名称与 URL 同步更新。
+  triggerRef(projects);
 }
 
 /**
@@ -267,25 +273,32 @@ onMounted(loadProjects);
 
 <template>
   <section class="page">
-    <div class="toolbar btn-shadow-md">
-      <div>
-        <h2>测试项目</h2>
-        <p>创建项目后，URL、用例、回收站和运行产物都会按项目分目录保存。</p>
+    <header class="banner">
+      <img class="illustration" :src="activeTheme.banner" alt="" />
+      <div class="eyebrow">AUTOMATION WORKSPACE</div>
+      <h2>测试工作台</h2>
+      <div class="metrics">
+        <span><b>{{ projects.length }}</b> 测试项目</span>
+        <span><b>{{ envCount }}</b> 运行环境</span>
       </div>
-      <el-button type="primary" size="large" @click="dialogOpen = true">新建项目</el-button>
+    </header>
+    <div class="projects-heading">
+      <h3>全部项目</h3>
+      <el-button class="accent-action" :icon="Plus" type="primary" size="large" @click="dialogOpen = true">新建项目</el-button>
     </div>
 
     <div class="content">
-      <el-empty v-if="!loading && projects.length === 0" description="暂无测试项目" />
+      <EmptyArt v-if="!loading && projects.length === 0" kind="projects" label="暂无测试项目" />
 
       <div v-else class="grid">
         <el-card v-for="project in projects" :key="project.key" class="project-card" shadow="never">
           <div class="project-head">
+            <ProjectStamp :project-key="project.key" />
             <div>
               <h3>{{ project.name }}</h3>
               <p>{{ project.key }}</p>
             </div>
-            <el-tag size="small">{{ project.envs.length }} 个环境</el-tag>
+            <span class="env-count">{{ project.envs.length }} 个环境</span>
           </div>
           <div class="env-info">
             <el-dropdown
@@ -320,20 +333,19 @@ onMounted(loadProjects);
               </el-tag>
             </div>
             <div class="url-panel">
-              <span>URL</span>
+              <el-icon><Link /></el-icon>
               <p>{{ getSelectedEnv(project)?.baseUrl }}</p>
             </div>
           </div>
-          <div class="card-actions btn-shadow-sm">
-            <el-button type="primary" :icon="ArrowRight" @click="router.push(`/projects/${project.key}`)">
-              进入项目
+          <div class="card-actions">
+            <el-button type="primary" :plain="activeTheme.id === 'precision'" @click="router.push(`/projects/${project.key}`)">
+              进入项目 <el-icon class="el-icon--right"><Right /></el-icon>
             </el-button>
-            <el-button :icon="Setting" @click="openEnvDialog(project)">环境配置</el-button>
-            <el-button :icon="Download" @click="exportItem(project)">导出项目</el-button>
+            <el-button text :icon="Setting" @click="openEnvDialog(project)">环境配置</el-button>
+            <el-button text :icon="Download" @click="exportItem(project)">导出项目</el-button>
             <el-button
               class="delete-project"
-              size="small"
-              type="danger"
+              text
               :icon="Delete"
               title="删除项目"
               aria-label="删除项目"
@@ -415,219 +427,306 @@ onMounted(loadProjects);
 
 <style scoped>
 .page {
-  display: flex;
-  flex-direction: column;
   height: 100%;
-  min-height: 0;
-  padding: 28px;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow-y: auto;
+  padding: 24px var(--gutter) 40px;
 }
 
-.toolbar {
-  flex: 0 0 auto;
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 2.2vw, 38px) 3%;
+  border: 1px solid var(--banner-border);
+  border-radius: 9px;
+  background: var(--banner-bg);
+}
+
+[data-theme="precision"] .banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: linear-gradient(#5195b019 1px, transparent 1px),
+    linear-gradient(90deg, #5195b019 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(90deg, transparent 5%, black 74%);
+}
+
+.illustration {
+  position: absolute;
+  z-index: -1;
+  height: 100%;
+  right: 2%;
+  top: 0;
+  max-width: 68%;
+  object-fit: contain;
+}
+
+.eyebrow {
   display: flex;
   align-items: center;
+  gap: 9px;
+  color: var(--el-color-primary);
+  font: 600 12px/1.4 Consolas, monospace;
+  letter-spacing: 1.8px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 23px;
+  height: 10px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 4px, transparent 4px 7px);
+}
+
+.banner h2 {
+  font-size: clamp(30px, 2.5vw, 40px);
+  margin: 6px 0 18px;
+  color: var(--ink);
+  letter-spacing: .02em;
+}
+
+.metrics, .metrics span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--el-text-color-regular);
+}
+
+.metrics span + span {
+  border-left: 1px solid var(--el-border-color);
+  margin-left: 14px;
+  padding-left: 24px;
+}
+
+.metrics b {
+  color: var(--el-color-primary);
+  font: 600 24px/1 Consolas, monospace;
+}
+
+.projects-heading, .projects-heading h3, .project-head,
+.env-switch, .env-static, .url-panel, .card-actions, .env-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.projects-heading {
+  margin-block: 26px 16px;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
 }
 
-.toolbar h2 {
-  margin: 0 0 6px;
-  font-size: 20px;
-}
-
-.toolbar p {
+.projects-heading h3, .project-head h3 {
+  font-size: 18px;
   margin: 0;
-  color: #6b7280;
+  overflow-wrap: anywhere;
 }
 
-.content {
+.env-count {
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.projects-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding-right: 4px;
+}
+
+[data-theme="precision"] .projects-heading h3::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: conic-gradient(var(--el-color-primary) 75%, #65d8cf 0);
+  mask: linear-gradient(90deg, black 6px, transparent 6px 9px, black 9px),
+    linear-gradient(black 6px, transparent 6px 9px, black 9px);
+  mask-composite: intersect;
+}
+
+.projects-heading h3::after {
+  content: "";
+  height: 1px;
+  background: var(--el-border-color);
+  flex: 1;
+  margin-inline: 10px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
-  gap: 16px;
-  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
 }
 
 .project-card {
-  border: 1px solid #e8edf5;
-  border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+  border-radius: 6px;
+  transition: box-shadow .2s, border-color .2s;
 }
 
 .project-card:hover {
-  border-color: #d5e1f1;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
-  transform: translateY(-1px);
+  border-color: var(--el-color-primary-light-7);
+  box-shadow: 0 6px 22px #121e2612;
 }
 
 .project-card :deep(.el-card__body) {
-  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px 10px;
+  box-sizing: border-box;
+  height: 100%;
 }
 
 .project-head {
-  align-items: flex-start;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
-.project-head h3 {
-  margin: 0 0 4px;
-  color: #111827;
-  font-size: 18px;
-  line-height: 1.35;
+.project-head p {
+  font: 14px/1.4 Consolas, monospace;
+  margin: 3px 0 0;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
 }
 
-.project-head p,
-.env-info p {
-  color: #6b7280;
-  margin: 0;
-}
-
-.env-info p {
-  word-break: break-all;
+.env-count {
+  margin-left: auto;
+  background: var(--el-fill-color-light);
 }
 
 .env-info {
-  border-top: 1px solid #edf0f5;
-  margin-top: 16px;
-  padding-top: 16px;
+  border-block: 1px solid var(--el-border-color-lighter);
+  padding: 14px 0;
+  margin: 16px 0 10px;
+  flex: 1;
 }
 
-.env-switch,
-.env-static {
-  appearance: none;
-  background: #ffffff;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: #1f2937;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  min-height: 28px;
-  padding: 3px 6px;
+.env-switch, .env-static {
+  border: 0;
+  font: inherit;
+  padding: 0;
+  background: none;
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .env-switch {
   cursor: pointer;
 }
 
-.env-static {
-  padding-left: 0;
-}
-
 .env-switch:hover {
-  background: #f8fbff;
-  border-color: #bfdbfe;
-}
-
-.env-switch:hover strong,
-.env-switch:focus-visible strong {
-  color: #2563eb;
-}
-
-.env-switch:focus-visible {
-  outline: 2px solid #93c5fd;
-  outline-offset: 2px;
-}
-
-.env-switch :deep(.el-icon),
-.env-static :deep(.el-icon) {
-  color: #3b82f6;
-  font-size: 16px;
-}
-
-.env-switch strong,
-.env-static strong {
-  font-size: 14px;
-  color: #374151;
-}
-
-.env-arrow {
-  color: #64748b;
-  font-size: 12px;
+  color: var(--el-color-primary);
 }
 
 .env-option {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-  min-width: 160px;
+  min-width: 140px;
 }
 
 .url-panel {
-  background: #f8fafc;
-  border: 1px solid #edf2f7;
-  border-radius: 6px;
-  margin-top: 10px;
-  padding: 10px 12px;
-}
-
-.url-panel span {
-  color: #64748b;
-  display: block;
-  font-size: 12px;
-  line-height: 1;
-  margin-bottom: 6px;
+  margin-top: 9px;
+  color: var(--el-text-color-regular);
 }
 
 .url-panel p {
-  color: #334155;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
   line-height: 1.5;
 }
 
-.card-actions {
-  border-top: 1px solid #edf0f5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 16px;
-  flex-wrap: nowrap;
-}
-
-.card-actions :deep(.el-button) {
-  margin-left: 0;
-}
-
-.card-actions :deep(.el-button:not(.delete-project)) {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.card-actions :deep(.delete-project) {
-  flex: 0 0 auto;
-  margin-left: auto;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  padding: 0;
-  border-radius: 7px;
-  box-shadow: 0 1px 6px rgba(220, 38, 38, 0.22);
-}
-
-.card-actions :deep(.delete-project .el-icon) {
+.env-info :deep(.el-icon) {
+  color: var(--el-text-color-secondary);
   font-size: 16px;
 }
 
-.card-actions :deep(.delete-project:not(.is-disabled):hover),
-.card-actions :deep(.delete-project:not(.is-disabled):focus-visible) {
-  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
-  transform: none;
+.card-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: -7px;
+}
+
+.card-actions :deep(.el-button) {
+  margin: 0;
+  padding-inline: 7px;
+  height: 36px;
+}
+
+.card-actions :deep(.el-button--primary) {
+  margin-right: auto;
+
+  padding-inline: 10px;
+  height: 32px;
+}
+
+.card-actions :deep(.el-button--primary.is-plain) {
+  --el-button-bg-color: #e8f8f8;
+  --el-button-border-color: #c2e8ea;
+}
+
+.card-actions :deep(.delete-project) {
+  color: var(--el-text-color-secondary);
+  font-size: 16px;
+}
+
+.card-actions :deep(.delete-project:hover) {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+[data-theme="ink"] .illustration {
+  right: 0;
+  max-width: 74%;
+  object-fit: cover;
+  object-position: 63% center;
+  mask-image: linear-gradient(90deg, transparent, black 18%);
+}
+
+[data-theme="ink"] .banner h2::after {
+  content: ".";
+  color: var(--accent);
+  font-family: Arial, sans-serif;
+}
+
+[data-theme="ink"] .env-info {
+  border: none;
+  border-radius: 10px;
+  padding-inline: 16px;
+  background: var(--el-fill-color-light);
+}
+
+[data-theme="ink"] .project-card {
+  border-radius: 10px;
+}
+
+@media (max-width: 920px) {
+  .banner .illustration {
+    max-width: 53%;
+    object-fit: cover;
+    object-position: 62% center;
+  }
+}
+
+@media (max-width: 660px) {
+  .banner {
+    padding: 22px;
+  }
+
+  .illustration {
+    display: none;
+  }
+
+  .project-card :deep(.el-card__body) {
+    padding: 16px 14px 10px;
+  }
+
+  .card-actions :deep(.el-button) {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
 }
 
 .env-layout {
@@ -642,12 +741,12 @@ onMounted(loadProjects);
 }
 
 .env-name span {
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
 }
 
 .env-form {
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid var(--el-border-color-lighter);
   padding-top: 16px;
 }
 

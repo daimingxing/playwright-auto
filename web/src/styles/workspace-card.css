@@ -3,10 +3,6 @@
   --workspace-card-body-padding: 14px 18px;
 }
 
-.workspace-card.el-card {
-  border-radius: 6px;
-}
-
 .workspace-card > .el-card__header {
   align-items: center;
   box-sizing: border-box;
