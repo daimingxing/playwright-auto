@@ -53,8 +53,10 @@ const {
   exportReport,
   removeReport
 } = useRunReports({ projectKey });
-// 只统计已返回的报告，运行中和已创建的记录单独计入总数。
+// 统计返回的报告，分段长度表示报告数量占比。
 const reportCounts = computed(() => ({
+  created: reports.value.filter(item => item.status === 'created').length,
+  running: reports.value.filter(item => item.status === 'running').length,
   passed: reports.value.filter((report) => report.status === 'passed').length,
   failed: reports.value.filter((report) => report.status === 'failed').length
 }));
@@ -330,6 +332,12 @@ onMounted(async () => {
             <span>测试报告</span>
             <div v-if="reports.length" class="report-counts">
               <span>共 {{ reports.length }} 份</span>
+              <span class="distribution" aria-hidden="true">
+                <i v-for="(count, status) in reportCounts" :key="status"
+                  :class="status" :style="{ flexGrow: count }" />
+              </span>
+              <span v-if="reportCounts.created">已创建 {{ reportCounts.created }}</span>
+              <span v-if="reportCounts.running" class="running">运行中 {{ reportCounts.running }}</span>
               <span class="passed">通过 {{ reportCounts.passed }}</span>
               <span class="failed">失败 {{ reportCounts.failed }}</span>
             </div>
@@ -350,7 +358,8 @@ onMounted(async () => {
             </el-table-column>
             <el-table-column label="状态" width="120">
               <template #default="{ row }">
-                <el-tag class="result-tag" :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
+                <el-tag class="result-tag" :class="{ 'is-running': row.status === 'running' }"
+                  :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="创建时间" min-width="190">
@@ -533,15 +542,37 @@ onMounted(async () => {
 
 .report-counts {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 500;
   color: var(--el-text-color-secondary);
   margin: 0 auto 0 18px;
 }
 
+.distribution {
+  display: flex;
+  width: 128px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: var(--tag-radius);
+}
+.distribution i { background: currentColor; }
+.running { color: var(--accent-text); }
 .passed { color: var(--el-color-success); }
 .failed { color: var(--el-color-danger); }
+
+@media (max-width: 850px) {
+  .distribution { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result-tag.is-running::before { animation: report-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes report-pulse {
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 23%, transparent); }
+}
 
 .report-card :deep(td.report-id) {
   font: 14px Consolas, monospace;

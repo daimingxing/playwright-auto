@@ -643,13 +643,17 @@ onMounted(loadCase);
           <template #empty><EmptyArt kind="steps" label="暂无测试步骤" /></template>
           <el-table-column v-if="isBatchMode" type="selection" width="44" reserve-selection />
           <el-table-column label="序号" class-name="step-track" width="60" align="center">
-            <template #default="{ $index }">
-              <span class="step-index">{{ getStepIndexLabel($index) }}</span>
+            <template #default="{ row, $index }">
+              <span class="step-index">
+                {{ getStepIndexLabel($index) }}
+                <span v-if="item.practicalReview && getFailedPracticalStep(item.practicalReview, row)"
+                  class="failure-pin" title="实测失败" aria-label="实测失败">!</span>
+              </span>
             </template>
           </el-table-column>
-          <el-table-column label="步骤类型" width="138">
+          <el-table-column label="步骤类型" width="150">
             <template #default="{ row }">
-              <div class="step-type">
+              <div class="step-type" :data-type="row.type">
                 <el-icon aria-hidden="true"><component :is="stepIcons[row.type as StepType]" /></el-icon>
                 <strong>{{ formatStepType(row.type).label }}</strong>
                 <span>{{ formatStepType(row.type).code }}</span>
@@ -1108,7 +1112,7 @@ onMounted(loadCase);
 
 .step-type {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 26px 1fr;
   gap: 2px 7px;
   line-height: 1.25;
 }
@@ -1116,8 +1120,33 @@ onMounted(loadCase);
 .step-type .el-icon {
   grid-row: span 2;
   align-self: center;
-  font-size: 17px;
-  color: var(--ink);
+  width: 26px;
+  height: 28px;
+  border-radius: var(--tag-radius);
+  font-size: 16px;
+  color: var(--accent-text);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.step-type[data-type^="assert"] .el-icon { color: var(--el-color-success); }
+.step-type[data-type="wait"] .el-icon { color: var(--el-color-warning); }
+.step-type:is([data-type="fill"], [data-type="select"]) .el-icon { color: var(--el-text-color-regular); }
+.step-type span { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+
+.failure-pin {
+  position: absolute;
+  top: 0;
+  right: -7px;
+  border-radius: 50%;
+  background: var(--el-color-danger);
+  color: var(--el-bg-color-page);
+  width: 15px;
+  font: bold 13px/15px monospace;
+  box-shadow: 0 0 0 2px var(--el-bg-color);
+}
+
+.table-wrap :deep(.is-selected-step td.step-track::before) {
+  background: var(--accent);
 }
 
 .step-type strong {
@@ -1237,6 +1266,7 @@ onMounted(loadCase);
 }
 
 .table-wrap :deep(.is-selected-step .step-index) {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
   border-color: var(--el-text-color-primary);
   background: var(--el-text-color-primary);
   color: var(--el-bg-color);
