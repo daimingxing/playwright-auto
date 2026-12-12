@@ -94,3 +94,33 @@ html.dark .el-segmented {
 html.dark .run-card .el-radio-button.is-active .el-radio-button__inner {
   color: var(--el-bg-color-page);
 }
+
+@supports (backdrop-filter: blur(1px)) {
+  html:is([data-theme="luna"], [data-theme="gravity"], [data-theme="obsidian"]) {
+    .app-main .page:not(.project-workspace) {
+      :is(.auth-strip, .list-block, .minor-collapse, .source-panel, .editor-panel, .el-card) {
+        background-color: var(--glass-tint);
+        backdrop-filter: blur(14px);
+        box-shadow: inset 0 1px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 18px #0003;
+      }
+
+      /* 表格只叠一层薄底色，固定列保持不透明以遮住横向滚动的文字。 */
+      .el-table {
+        --el-table-bg-color: color-mix(in srgb, var(--el-bg-color) 32%, transparent);
+        --el-table-tr-bg-color: transparent;
+      }
+      .el-table .el-table__body td:not(.el-table-fixed-column--left, .el-table-fixed-column--right) {
+        --stripe: color-mix(in srgb, var(--el-fill-color-light) 50%, transparent);
+      }
+      .el-table .el-table__body td:is(.el-table-fixed-column--left, .el-table-fixed-column--right) {
+        --el-table-tr-bg-color: var(--el-bg-color);
+        --el-table-bg-color: var(--el-bg-color);
+      }
+    }
+
+    .el-dialog, .el-drawer {
+      background-color: color-mix(in srgb, var(--el-bg-color) 95%, transparent);
+      backdrop-filter: blur(18px);
+    }
+  }
+}

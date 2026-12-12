@@ -112,7 +112,7 @@ html[data-theme="gravity"] {
 
 html[data-theme="gravity"] {
   --depth-content: "";
-  --depth-art: url('./workspace.webp') right -62vh center / auto 69vh no-repeat,
-    url('./workspace.webp') left -46vh top / auto 48vh no-repeat;
+  --depth-art: linear-gradient(#10090344, #10090344), url('./workspace.webp') 35% center / cover no-repeat;
+  --glass-tint: #1a120ed6;
 }
 

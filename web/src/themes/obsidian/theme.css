@@ -101,6 +101,7 @@ html[data-theme="obsidian"] {
 html[data-theme="obsidian"] {
   --depth-content: "";
   --depth-art: url('./workspace.webp') center / cover no-repeat;
+  --glass-tint: #181719c7;
 
   .project-workspace {
     display: grid;

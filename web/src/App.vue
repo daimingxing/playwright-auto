@@ -133,7 +133,7 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   position: relative;
 }
 
-/* 只在工作区边缘露出主题图，保留面板的原有底色。 */
+/* 工具栏下方压暗，面板下保留足够的环境光。 */
 .app-main:not(:has(.project-workspace))::before {
   content: var(--depth-content, none);
   position: absolute;
@@ -141,7 +141,7 @@ import { aiConfigDialogOpen, notifyAiConfigSaved } from "./state/ai-config-ui";
   z-index: -1;
   pointer-events: none;
   background: var(--depth-art);
-  mask-image: linear-gradient(90deg, #000, #0002 18%, transparent 44%, #0002 78%, #000);
-  opacity: .48;
+  mask-image: linear-gradient(#0003, #0005 80px, #000 30%, #000b);
+  opacity: .8;
 }
 </style>
